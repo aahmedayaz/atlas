@@ -18,6 +18,8 @@ import stringManipulation from './lessons/dsa/string-manipulation.js';
 import booleanManipulation from './lessons/dsa/boolean-manipulation.js';
 import numberManipulation from './lessons/dsa/number-manipulation.js';
 import bitManipulation from './lessons/dsa/bit-manipulation.js';
+import loops from './lessons/dsa/loops.js';
+import loopPatterns from './lessons/dsa/loop-patterns.js';
 import loadBalancing from './lessons/sd/load-balancing.js';
 import awsRootIam from './lessons/aws/aws-root-iam.js';
 import awsRegions from './lessons/aws/aws-regions.js';
@@ -44,9 +46,9 @@ const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTyp
 // "In plain words" + "Real example" per step
 const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes };
 // lessons that have a Magic Book (js/books/<id>.js, loaded only when opened)
-const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation',
+const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns',
   'aws-root-iam', 'aws-regions', 'aws-cli-credentials', 'cdk-bootstrap-deploy', 'iam-policies', 'iam-roles', 's3-basics', 's3-code', 's3-security', 's3-versioning-replication', 's3-events-automation']);
-const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation];
+const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation, loops, loopPatterns];
 const AWS_LESSONS = [awsRootIam, awsRegions, awsCliCredentials, cdkBootstrapDeploy, iamPolicies, iamRoles, s3Basics, s3Code, s3Security, s3VersioningReplication, s3EventsAutomation];
 for (const L of [browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
   if (SCENARIOS[L.id]) L.scenarios = SCENARIOS[L.id];
@@ -115,6 +117,10 @@ const RAW = [
         booleanManipulation,
         numberManipulation,
         bitManipulation,
+      ] },
+      { id: 'loops', title: 'Loops & Iteration', blurb: 'Repeat work correctly and fast: every kind of loop, iterators and generators, the recurring loop patterns, and how to count a loop’s cost.', lessons: [
+        loops,
+        loopPatterns,
       ] },
       { id: 'foundations', title: 'Foundations & Searching', blurb: 'The building blocks every pattern relies on.', lessons: [
         soon('big-o', 'Big-O without the hand-waving', 'Counting work, amortized cost, and space.'),
