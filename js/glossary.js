@@ -106,6 +106,7 @@ export const GLOSSARY = {
   accumulator: ['Accumulator', 'A variable that collects a result across loop passes: a running sum, count, product, string or object.'],
   'prefix-sum': ['Prefix sum', 'An array where prefix[i] is the sum of the first i items, so any range sum is prefix[j + 1] − prefix[i] in O(1).'],
   'monotonic-stack': ['Monotonic stack', 'A stack whose values stay increasing (or decreasing) from bottom to top; popping smaller/bigger items answers “nearest greater/smaller” questions in O(n).'],
+  greedy: ['Greedy algorithm', 'An algorithm that takes the locally best choice at each step and never undoes it. Fast, but only correct when the problem allows it — prove it or test it.'],
   bit: ['Bit', 'One binary digit: 0 or 1. Bit k of a number is worth 2 to the power k.'],
   bitwise: ['Bitwise operator', 'An operator that works on each bit of a number separately: & (AND), | (OR), ^ (XOR), ~ (NOT), << and >> (shifts).'],
   'twos-complement': ['Two’s complement', 'The standard way to store negative integers: flip every bit and add one. The highest bit becomes the sign, and ~x equals -x - 1.'],

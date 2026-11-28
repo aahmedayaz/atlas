@@ -301,6 +301,7 @@ table.t th{background:var(--panel2);font-weight:700}
 .scene .nd.dim{opacity:.3}
 .scene .nd.new .box{stroke:#2f8a43;stroke-width:2.2;fill:color-mix(in srgb,#7fc278 30%,var(--sheet))}
 .scene .nd.upd .box{stroke:#a5650c;stroke-width:2.2;fill:color-mix(in srgb,#e8a33a 34%,var(--sheet))}
+.scene .nd.warn .box{stroke:#b7791f;stroke-width:2.2;stroke-dasharray:6 3;fill:color-mix(in srgb,#f2c14e 30%,var(--sheet))}
 .scene .nd.del .box{stroke:#c0392b;stroke-width:2.2;stroke-dasharray:5 4;fill:color-mix(in srgb,#e5534b 18%,var(--sheet))}
 .scene .nd.del .lbl{text-decoration:line-through;fill:#c0392b}
 .scene .nd.ok .box{stroke:#2f8a43;stroke-width:2.2;fill:color-mix(in srgb,#7fc278 24%,var(--sheet))}

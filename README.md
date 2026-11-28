@@ -2,7 +2,7 @@
 
 A free, interactive engineering course. Every idea is an animated diagram you step through, with code (JavaScript, TypeScript and Python tabs), practice problems with an in-browser test runner, interview reasoning, scenarios, history and alternatives.
 
-Tabs: **Engineering** (browser, React internals, shipping React) · **DSA** (Array, Object, String, Boolean, Number and Bit Manipulation, Loops and Loop Patterns, and a Logic Building Arsenal (problem-solving method, hashing, …) in JavaScript, TypeScript and Python, binary search) · **System Design** · **AWS** (root user & IAM users, Regions & Availability Zones, CLI & credentials, CDK bootstrap/deploy, IAM policies & roles, and Amazon S3 in depth).
+Tabs: **Engineering** (browser, React internals, shipping React) · **DSA** (Array, Object, String, Boolean, Number and Bit Manipulation, Loops and Loop Patterns, and a Logic Building Arsenal (problem-solving method, hashing, two pointers, sliding window, prefix sums & intervals, stacks, backtracking, greedy) in JavaScript, TypeScript and Python, binary search) · **System Design** · **AWS** (root user & IAM users, Regions & Availability Zones, CLI & credentials, CDK bootstrap/deploy, IAM policies & roles, and Amazon S3 in depth).
 
 **Stack:** plain HTML + CSS + JavaScript ES modules. No framework, no build step, no dependencies. Open it with any static server and deploy it to any static host (Vercel, Netlify, Cloudflare Pages, S3).
 
