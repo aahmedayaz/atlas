@@ -105,4 +105,18 @@ export default {
     ['Count primes by crossing out multiples once.', 'A teacher crossing out every 2nd, 3rd and 5th seat to find the “prime seats”.'],
     ['A price list for number operations.', 'Knowing that a formula answers instantly while a loop has to count.'],
   ],
+  'bit-manipulation': [
+    ['Every number is a row of on/off switches worth 1, 2, 4, 8 …', 'A row of light switches where each switch is worth double the one to its right.'],
+    ['AND keeps what both have, OR keeps what either has, XOR keeps what differs.', 'Comparing two shopping lists: items on both, items on either, items on only one.'],
+    ['Negative numbers are stored by flipping the bits and adding one; JavaScript uses 32 switches, Python as many as needed.', 'A car odometer rolling back from 0000 to 9999 means “minus one”.'],
+    ['A mask picks the switches you want to look at or change.', 'A stencil laid over a sheet so you only paint the holes.'],
+    ['x & (x − 1) switches off the lowest “on” switch; one “on” switch means a power of two.', 'Turning off the rightmost lit bulb in a row.'],
+    ['Count how many switches are on, quickly.', 'Counting raised hands by asking one person at a time to lower theirs.'],
+    ['XOR cancels pairs, so the item without a twin is left over.', 'Socks out of the wash: match the pairs and the odd one remains.'],
+    ['A number can be a set: each switch says “item k is in”.', 'A pizza order form with a tick box per topping — the ticks are one number.'],
+    ['Pack millions of yes/no flags at one switch each.', 'A seating chart with a dot per seat instead of a full sentence per seat.'],
+    ['Pack several small values into one number and unpack them with shifts and masks.', 'A colour code #FF8800 holds red, green and blue in one value.'],
+    ['Add two numbers using only XOR and carries, like a CPU does.', 'Column addition at school: write the digit, carry the one.'],
+    ['A price list for bit operations: almost everything is instant.', 'Flipping a switch takes the same time no matter how many switches exist.'],
+  ],
 };
