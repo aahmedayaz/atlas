@@ -20,6 +20,8 @@ import numberManipulation from './lessons/dsa/number-manipulation.js';
 import bitManipulation from './lessons/dsa/bit-manipulation.js';
 import loops from './lessons/dsa/loops.js';
 import loopPatterns from './lessons/dsa/loop-patterns.js';
+import problemSolving from './lessons/dsa/problem-solving.js';
+import hashing from './lessons/dsa/hashing.js';
 import loadBalancing from './lessons/sd/load-balancing.js';
 import awsRootIam from './lessons/aws/aws-root-iam.js';
 import awsRegions from './lessons/aws/aws-regions.js';
@@ -46,9 +48,9 @@ const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTyp
 // "In plain words" + "Real example" per step
 const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes };
 // lessons that have a Magic Book (js/books/<id>.js, loaded only when opened)
-const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns',
+const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns', 'problem-solving', 'hashing',
   'aws-root-iam', 'aws-regions', 'aws-cli-credentials', 'cdk-bootstrap-deploy', 'iam-policies', 'iam-roles', 's3-basics', 's3-code', 's3-security', 's3-versioning-replication', 's3-events-automation']);
-const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation, loops, loopPatterns];
+const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation, loops, loopPatterns, problemSolving, hashing];
 const AWS_LESSONS = [awsRootIam, awsRegions, awsCliCredentials, cdkBootstrapDeploy, iamPolicies, iamRoles, s3Basics, s3Code, s3Security, s3VersioningReplication, s3EventsAutomation];
 for (const L of [browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
   if (SCENARIOS[L.id]) L.scenarios = SCENARIOS[L.id];
@@ -122,18 +124,25 @@ const RAW = [
         loops,
         loopPatterns,
       ] },
+      { id: 'arsenal', title: 'Logic Building Arsenal', blurb: 'The method and the dozen patterns that crack most LeetCode and HackerRank problems — each with the signals that reveal it, its invariant, its cost and many solved problems in JavaScript, TypeScript and Python.', lessons: [
+        problemSolving,
+        hashing,
+        soon('two-pointers', 'Two Pointers', 'Opposite ends, fast/slow, partitioning and in-place compaction.'),
+        soon('sliding-window', 'Sliding Window', 'Fixed and variable windows over subarrays and substrings.'),
+        soon('prefix-intervals', 'Prefix Sums, Difference Arrays & Intervals', 'Range queries, range updates and merging intervals.'),
+        soon('stack-queue', 'Stacks, Queues & Monotonic Stacks', 'Matching, undo, next greater element and histograms.'),
+        soon('backtracking', 'Recursion & Backtracking', 'Choose, explore, un-choose: permutations, combinations and boards.'),
+        soon('greedy', 'Greedy & Sorting', 'Local choices that are provably optimal, and how to check.'),
+      ] },
       { id: 'foundations', title: 'Foundations & Searching', blurb: 'The building blocks every pattern relies on.', lessons: [
         soon('big-o', 'Big-O without the hand-waving', 'Counting work, amortized cost, and space.'),
         binarySearch,
-        soon('two-pointers', 'Two pointers', 'Pair sums, partitioning, removing duplicates in place.'),
-        soon('sliding-window', 'Sliding window', 'Longest substring, fixed and variable windows.'),
-        soon('hashing', 'Hash maps & sets', 'Two-sum, frequency counts, and how hashing works inside.'),
       ] },
       { id: 'structures', title: 'Core Data Structures', blurb: 'Planned.', lessons: [
-        soon('stack-queue', 'Stacks, queues & monotonic stacks', ''), soon('linked-list', 'Linked lists', ''), soon('trees', 'Trees & BST', ''), soon('heaps', 'Heaps & priority queues', ''), soon('graphs', 'Graphs: BFS & DFS', ''),
+        soon('linked-list', 'Linked lists', ''), soon('trees', 'Trees & BST', ''), soon('heaps', 'Heaps & priority queues', ''), soon('graphs', 'Graphs: BFS & DFS', ''),
       ] },
       { id: 'patterns', title: 'Advanced Patterns', blurb: 'Planned.', lessons: [
-        soon('backtracking', 'Backtracking', ''), soon('dp', 'Dynamic programming', ''), soon('greedy', 'Greedy algorithms', ''), soon('union-find', 'Union-find', ''),
+        soon('dp', 'Dynamic programming', ''), soon('union-find', 'Union-find', ''),
       ] },
     ],
   },
