@@ -108,7 +108,7 @@ function renderHome(tab) {
       <div class="rows">${ch.lessons.map((l, k) => {
         const pct = Math.round(((prog(l.id).seen?.length || 0) / l.steps.length) * 100);
         return `<a class="lrow" href="#${l.id}" title="${esc(l.summary.replace(/`/g, ''))}"><span class="n${prog(l.id).done ? ' done' : ''}">${prog(l.id).done ? '✓' : k + 1}</span><b>${esc(l.title)}</b>
-          <small>${l.level} · ${l.steps.length} steps · ${l.minutes} min${l.scenarios ? ` · ${l.scenarios.length} scenarios` : ''}</small><span class="pbar"><i style="width:${pct}%"></i></span></a>`;
+          <small>${l.level} · ${l.steps.length} steps · ${l.minutes} min${l.practice ? ` · ${l.practice.length} problems` : ''}${l.scenarios ? ` · ${l.scenarios.length} scenarios` : ''}</small><span class="pbar"><i style="width:${pct}%"></i></span></a>`;
       }).join('')}</div></section>`).join('')}</div>
   </div>`;
 }
@@ -138,7 +138,7 @@ function route() {
   } else if (h === 'glossary') {
     setTabs(null); renderSide(sideTab || TABS[0], null); renderGlossary();
   } else {
-    const m = h.match(/^(.*?)(?:-(s\d+|interview|scenarios|history|quiz|cheat))?$/);
+    const m = h.match(/^(.*?)(?:-(s\d+|practice|interview|scenarios|history|quiz|cheat))?$/);
     const L = LESSONS[m[1]];
     if (!L || !built(L)) { location.hash = 'eng'; return; }
     const w = where.get(L.id);
@@ -154,7 +154,7 @@ function route() {
     document.title = `${L.title} · Engineering Atlas`;
     side.querySelector('a.on')?.scrollIntoView({ block: 'nearest' });
   }
-  if (!h || !LESSONS[h.replace(/-(s\d+|interview|scenarios|history|quiz|cheat)$/, '')]) document.title = 'Engineering Atlas — learn software engineering step by step';
+  if (!h || !LESSONS[h.replace(/-(s\d+|practice|interview|scenarios|history|quiz|cheat)$/, '')]) document.title = 'Engineering Atlas — learn software engineering step by step';
   scrollTo({ top: 0 }); main.scrollTop = 0;
 }
 function setTabs(id) { document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === id)); }
@@ -186,6 +186,7 @@ for (const L of Object.values(LESSONS)) {
   const w = where.get(L.id);
   INDEX.push({ g: 'Lessons', t: L.title, s: `${w.tab.title} · ${w.chapter.title}`, h: L.id, x: (L.title + ' ' + L.summary + ' ' + (L.tags || []).join(' ')).toLowerCase() });
   L.steps.forEach((st, k) => INDEX.push({ g: 'Steps', t: st.title, s: L.title + ` · step ${k + 1}`, h: k ? `${L.id}-s${k + 1}` : L.id, x: (st.title + ' ' + (Array.isArray(st.body) ? st.body.join(' ') : st.body || '')).toLowerCase() }));
+  (L.practice || []).forEach((q, k) => INDEX.push({ g: 'Practice problems', t: q.title.replace(/`/g, ''), s: L.title + ` · problem ${k + 1}`, h: `${L.id}-practice`, x: (q.title + ' ' + (q.pattern || '') + ' ' + (q.source || '')).toLowerCase() }));
   (L.interview || []).forEach((q) => INDEX.push({ g: 'Interview questions', t: q.q.replace(/`/g, ''), s: L.title, h: `${L.id}-interview`, x: q.q.toLowerCase() }));
 }
 for (const [k, [t, d]] of Object.entries(GLOSSARY)) INDEX.push({ g: 'Terms', t, s: d, h: 'glossary', x: (k + ' ' + t + ' ' + d).toLowerCase() });

@@ -15,7 +15,10 @@ export function nodeSize(spec) {
   const kind = spec.kind || 'code';
   if (KIND_SIZE[kind]) {
     const [w, h] = KIND_SIZE[kind];
-    return { w: kind === 'ptr' ? Math.max(spec.w || w, String(spec.label).length * 9 + 18) : spec.w || w, h: spec.h || h };
+    if (kind === 'ptr') return { w: Math.max(spec.w || w, String(spec.label).length * 9 + 18), h: spec.h || h };
+    // a cell grows to fit a long value or index label (19px bold mono value, 10.5px mono index)
+    const cw = Math.max(spec.w || w, Math.ceil(String(spec.label ?? '').length * 11.8 + 18), Math.ceil(String(spec.sub ?? '').length * 6.7 + 14));
+    return { w: cw, h: spec.h || h };
   }
   const lines = String(spec.label ?? '').split('\n');
   const subs = spec.sub ? String(spec.sub).split('\n') : [];

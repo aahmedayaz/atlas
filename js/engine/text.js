@@ -17,15 +17,16 @@ export function fmt(s) {
       .replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, k, label) => `<span class="term" tabindex="0" data-t="${k}">${label || k}</span>`))).join('');
 }
 
-const KW = 'const|let|var|function|return|if|else|for|while|do|import|from|export|default|async|await|new|class|extends|this|null|undefined|true|false|typeof|instanceof|try|catch|finally|throw|of|in|switch|case|break|continue|yield|static|super|void|delete|interface|type|enum|implements|public|private|readonly|as|def|elif|lambda|None|True|False|pass|self|not|and|or|is|with';
+const KW = 'const|let|var|function|return|if|else|for|while|do|import|from|export|default|async|await|new|class|extends|this|null|undefined|true|false|typeof|instanceof|try|catch|finally|throw|of|in|switch|case|break|continue|yield|static|super|void|delete|interface|type|enum|implements|public|private|readonly|as|def|elif|lambda|None|True|False|pass|self|not|and|or|is|with|except|raise|del|assert|global|nonlocal|number|string|boolean|bigint|symbol|unknown|never|any|keyof|satisfies';
 const KWR = new RegExp(`^(?:${KW})$`);
 
 function rules(lang) {
-  const hashComment = ['bash', 'sh', 'py', 'python', 'yaml', 'toml'].includes(lang);
+  const py = ['py', 'python'].includes(lang);
+  const hashComment = py || ['bash', 'sh', 'yaml', 'toml'].includes(lang);
   const parts = [
-    '(\\/\\/.*$|\\/\\*.*?\\*\\/|<!--.*?-->' + (hashComment ? '|#.*$' : '') + ')', // 1 comment
+    '(' + (py ? '#.*$' : '\\/\\/.*$|\\/\\*.*?\\*\\/|<!--.*?-->' + (hashComment ? '|#.*$' : '')) + ')', // 1 comment
     '(`(?:\\\\.|[^`])*`|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\')', // 2 string
-    '(<\\/?[A-Za-z][\\w.:-]*|\\/?>)', // 3 tag
+    py || lang === 'ts' ? '($^)' : '(<\\/?[A-Za-z][\\w.:-]*(?=[\\s/>])|\\/?>(?=\\s*$|\\s*[<{)]))', // 3 tag (JSX/HTML only — never `i<n` or `Array<number>`)
     '(\\b\\d+(?:\\.\\d+)?\\b)', // 4 number
     '([A-Za-z_$][\\w$]*)(?=\\s*\\()', // 5 function call
     '([A-Za-z_$][\\w$]*)', // 6 word

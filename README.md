@@ -1,8 +1,8 @@
 # Engineering Atlas
 
-A free, interactive engineering course. Every idea is an animated diagram you step through, with code, interview reasoning, scenarios, history and alternatives.
+A free, interactive engineering course. Every idea is an animated diagram you step through, with code (JavaScript, TypeScript and Python tabs), practice problems with an in-browser test runner, interview reasoning, scenarios, history and alternatives.
 
-Tabs: **Engineering** (browser, React internals, shipping React) · **DSA** · **System Design** · **AWS** (root user & IAM users, Regions & Availability Zones, CLI & credentials, CDK bootstrap/deploy, IAM policies & roles, and Amazon S3 in depth).
+Tabs: **Engineering** (browser, React internals, shipping React) · **DSA** (Array and Object Manipulation in JavaScript, TypeScript and Python, binary search) · **System Design** · **AWS** (root user & IAM users, Regions & Availability Zones, CLI & credentials, CDK bootstrap/deploy, IAM policies & roles, and Amazon S3 in depth).
 
 **Stack:** plain HTML + CSS + JavaScript ES modules. No framework, no build step, no dependencies. Open it with any static server and deploy it to any static host (Vercel, Netlify, Cloudflare Pages, S3).
 
@@ -29,12 +29,15 @@ js/engine/
   book.js             Magic Book modal (two-page spread, page turns, contents, keys, progress)
   layout.js           auto-layout: sizes nodes from their text, pushes overlaps apart, grows zones,
                       routes edges around nodes, places edge labels where nothing covers them, frames the camera
-  build.js            helpers: n() node, e() edge, f() flow, z() zone, tree(), arr(), merge()
-  player.js           lesson view: walkthrough player + interview / scenarios / history / quiz / cheat sheet
+  build.js            helpers: n() node, e() edge, f() flow, z() zone, tree(), arr(), merge(), code3({ js, ts, py })
+  codebox.js          code panel with one tab per language (remembers the reader's choice)
+  player.js           lesson view: walkthrough player + practice (editor + sandboxed test runner) /
+                      interview / scenarios / history / quiz / cheat sheet
   text.js             prose formatting ([[term]], `code`) and a small syntax highlighter
   icons.js            node icons
 js/lessons/<tab>/*.js one file per lesson — pure data (eng, dsa, sd, aws)
 js/scenarios/*.js     Scenario lab cases per lesson
+js/practice/*.js      coding problems: prompt, examples, hints, approach, solutions (JS/TS/PY), JS test cases
 js/books/<id>.js      Magic Book per lesson: chapters from Basic → Core → Advanced, each with plain-words text,
                       new words explained, a real-life example, a one-line takeaway and a check question
 js/simple/*.js        "In plain words" analogy + "Real example" for every step: { lessonId: [[plain, example], …] }

@@ -5,16 +5,19 @@ import { Scene } from './scene.js';
 import { layout } from './layout.js';
 import { openBook } from './book.js';
 import { esc, fmt, highlight } from './text.js';
+import { codeBox } from './codebox.js';
 
 const VIEWS = [
   ['steps', 'Walkthrough', (l) => l.steps?.length],
+  ['practice', 'Practice', (l) => l.practice?.length],
   ['scenarios', 'Scenario lab', (l) => l.scenarios?.length],
   ['interview', 'Interview', (l) => l.interview?.length],
   ['quiz', 'Quiz', (l) => l.quiz?.length],
   ['history', 'History & alternatives', (l) => (l.history ? 1 : 0)],
   ['cheat', 'Cheat sheet', (l) => (l.cheat ? 1 : 0)],
 ];
-const COUNTED = new Set(['interview', 'scenarios', 'quiz']);
+const COUNTED = new Set(['practice', 'interview', 'scenarios', 'quiz']);
+const DIFF = { E: ['Easy', 'Beginner'], M: ['Medium', 'Intermediate'], H: ['Hard', 'Advanced'] };
 const LV = { J: ['Junior', 'Beginner'], M: ['Mid', 'Intermediate'], S: ['Senior', 'Advanced'] };
 const lvBadge = (l) => `<span class="badge lv-${(LV[l] || LV.M)[1]}">${(LV[l] || LV.M)[0]}</span>`;
 const store = {
@@ -51,6 +54,7 @@ export function renderLesson(root, L, ctx) {
   const bb = root.querySelector('.bookbtn'); if (bb) bb.onclick = () => openBook(L);
   if (view === 'steps') return walkthrough(body, rail, L, ctx);
   body.classList.add('scroll');
+  if (view === 'practice') return practiceLab(body, rail, L, ctx);
   if (view === 'scenarios') return scenarioLab(body, rail, L, ctx);
   if (view === 'quiz') return quiz(body, rail, L, ctx);
   ({ interview, history, cheat })[view](body, L, ctx);
@@ -211,25 +215,12 @@ function walkthrough(body, rail, L, ctx) {
       ${s.interview ? `<div class="iv"><b class="k">Interview angle</b>${fmt(s.interview)}</div>` : ''}`;
     $('.narr').scrollTop = 0;
     const cp = $('.codep');
-    if (s.code) {
-      const hl = expand(s.code.hl);
-      const lines = highlight(s.code.src.replace(/^\n/, ''), s.code.lang || 'js');
-      cp.innerHTML = `<div class="ch"><span class="dots"><i></i><i></i><i></i></span><span>${esc(s.code.file || '')}</span><span class="lang">${esc(s.code.lang || 'js')}</span><button class="cp">Copy</button></div>
-        <pre>${lines.map((ln, k2) => `<span class="ln${hl.has(k2 + 1) ? ' hl' : hl.size && s.code.focus ? ' dimln' : ''}">${ln || ' '}</span>`).join('')}</pre>
-        ${s.code.note ? `<div class="note">${fmt(s.code.note)}</div>` : ''}`;
-      cp.querySelector('.cp').onclick = async (ev) => {
-        try { await navigator.clipboard.writeText(s.code.src.replace(/^\n/, '')); ev.target.textContent = 'Copied'; } catch { ev.target.textContent = 'Select & copy'; }
-        setTimeout(() => (ev.target.textContent = 'Copy'), 1400);
-      };
-    }
+    if (s.code) codeBox(cp, s.code);
     paintCode();
-    if (s.code) {
-      const first = cp.querySelector('.ln.hl');
-      if (first) { const pre = cp.querySelector('pre'); requestAnimationFrame(() => (pre.scrollTop = Math.max(0, first.offsetTop - pre.clientHeight / 3))); }
-    }
     $('.prev').disabled = i === 0;
     let label;
     if (i < N - 1) label = `Next: ${L.steps[i + 1].short || L.steps[i + 1].title}`;
+    else if (L.practice) label = `Practice: ${L.practice.length} problems`;
     else if (L.scenarios) label = `Scenario lab: ${L.scenarios.length} problems`;
     else if (L.quiz) label = `Quiz: ${L.quiz.length} questions`;
     else if (ctx.next) label = `Next lesson: ${ctx.next.title}`;
@@ -243,7 +234,7 @@ function walkthrough(body, rail, L, ctx) {
   function next() {
     if (i < N - 1) return show(i + 1);
     stop(); exitFs();
-    location.hash = L.scenarios ? `${L.id}-scenarios` : L.quiz ? `${L.id}-quiz` : ctx.next ? ctx.next.id : ctx.tab.id;
+    location.hash = L.practice ? `${L.id}-practice` : L.scenarios ? `${L.id}-scenarios` : L.quiz ? `${L.id}-quiz` : ctx.next ? ctx.next.id : ctx.tab.id;
   }
   function schedule() {
     clearTimeout(timer);
@@ -278,13 +269,154 @@ function walkthrough(body, rail, L, ctx) {
   return () => { ro.disconnect(); stop(); exitFs(); scene.destroy(); removeEventListener('keydown', onKey); mq.removeEventListener('change', placeRail); document.removeEventListener('fullscreenchange', onFsChange); };
 }
 
-function expand(hl) {
-  const s = new Set();
-  for (const x of hl || []) {
-    if (typeof x === 'number') s.add(x);
-    else { const [a, b] = String(x).split('-').map(Number); for (let k = a; k <= (b || a); k++) s.add(k); }
+
+// ---------------------------------------------------------------- practice (coding problems)
+// Read the problem → try it in the editor (JavaScript runs in a sandboxed worker against test cases)
+// → unlock hints one by one → reveal the approach and the solution in JS, TS and Python.
+const RUNNER = `
+const canon = (v) => {
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'number') return Object.is(v, -0) ? '0' : String(v);
+  if (typeof v === 'bigint') return v + 'n';
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (v === null || typeof v !== 'object') return String(v);
+  if (Array.isArray(v)) return '[' + Array.from(v, canon).join(',') + ']';
+  if (v instanceof Map) return 'Map{' + [...v].map(([k, x]) => canon(k) + '=>' + canon(x)).join(',') + '}';
+  if (v instanceof Set) return 'Set{' + [...v].map(canon).join(',') + '}';
+  if (v instanceof Date) return 'Date(' + v.toISOString() + ')';
+  return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+};
+const norm = (v, any) => (any && Array.isArray(v) ? '[' + v.map((x) => (any === 'deep' && Array.isArray(x) ? norm(x, any) : canon(x))).sort().join(',') + ']' : canon(v));
+const same = (g, e, o) => (o.approx && typeof g === 'number' && typeof e === 'number' ? Math.abs(g - e) < 1e-6 : norm(g, o.anyOrder) === norm(e, o.anyOrder));
+self.onmessage = ({ data }) => {
+  const logs = [];
+  const show = (a) => a.map((x) => (typeof x === 'string' ? x : canon(x))).join(' ');
+  console.log = console.info = console.warn = console.error = (...a) => { if (logs.length < 100) logs.push(show(a)); };
+  let f;
+  try { f = new Function(data.code + '\\n;return typeof ' + data.fn + " === 'function' ? " + data.fn + ' : undefined;')(); }
+  catch (err) { self.postMessage({ error: err.name + ': ' + err.message, logs }); return; }
+  if (!f) { self.postMessage({ error: 'No function named ' + data.fn + ' was found. Keep the name from the starter code.', logs }); return; }
+  const out = data.cases.map(([args, exp]) => {
+    const a = structuredClone(args);
+    try {
+      let got = f(...a);
+      if (data.inPlace != null) got = a[data.inPlace];
+      return { ok: same(got, exp, data), got: canon(got) };
+    } catch (err) { return { ok: false, err: err.name + ': ' + err.message }; }
+  });
+  self.postMessage({ out, logs });
+};`;
+let runnerUrl;
+function runTests(code, test) {
+  runnerUrl ||= URL.createObjectURL(new Blob([RUNNER], { type: 'text/javascript' }));
+  return new Promise((resolve) => {
+    const w = new Worker(runnerUrl);
+    const t = setTimeout(() => { w.terminate(); resolve({ error: 'Time limit exceeded (2 s). Is there a loop that never ends?' }); }, 2000);
+    w.onmessage = (ev) => { clearTimeout(t); w.terminate(); resolve(ev.data); };
+    w.onerror = (ev) => { clearTimeout(t); w.terminate(); resolve({ error: ev.message || 'Error' }); ev.preventDefault(); };
+    w.postMessage({ code, fn: test.fn, cases: test.cases, inPlace: test.inPlace, anyOrder: test.anyOrder, approx: test.approx });
+  });
+}
+const showArgs = (args) => args.map((a) => JSON.stringify(a)).join(', ');
+
+function practiceLab(body, rail, L, ctx) {
+  const P = L.practice;
+  const done = { ...(ctx.progress.prac || {}) };          // index → 'solved' | 'seen'
+  let k = 0, pane = 'try';
+  const hintsOpen = {};
+  body.classList.add('lab');
+  const nSolved = () => Object.values(done).filter((v) => v === 'solved').length;
+  const mark = (j, v) => { if (done[j] === 'solved') return; done[j] = v; ctx.save({ prac: done }); };
+  function paintRail() {
+    rail.innerHTML = `
+      <div class="sheet learnbox"><div class="h">Solved</div>
+        <div class="bigscore">${nSolved()} <small>/ ${P.length} problems passed all tests</small></div>
+        <div class="dots5">${P.map((p, j) => `<i class="${done[j] === 'solved' ? 'ok' : done[j] ? 'seen' : ''}${j === k ? ' cur' : ''}"></i>`).join('')}</div></div>
+      <div class="sheet learnbox"><div class="h">Attack every problem the same way</div>
+        ${[['Understand', 'restate it, list inputs/outputs, invent 2 edge cases'], ['Match', 'which pattern does it smell like?'], ['Plan', 'write the steps in plain words first'], ['Implement', 'small, named variables'], ['Review', 'dry-run one example by hand'], ['Evaluate', 'time and memory in Big-O']].map(([a, b], j) => `<div class="li on"><span><b>${j + 1}. ${a}</b> — ${b}</span></div>`).join('')}</div>
+      ${practiceBox(L, ctx, VIEWS.filter(([, , h]) => h(L)), 'practice')}`;
   }
-  return s;
+  function draw() {
+    const p = P[k], key = `code:${L.id}:${k}`;
+    const open = hintsOpen[k] || 0;
+    const solOpen = done[k] != null;
+    const d = DIFF[p.lvl] || DIFF.E;
+    body.innerHTML = `
+      <div class="labbar">${P.map((x, j) => `<button class="chip${j === k ? ' on' : ''}${done[j] === 'solved' ? ' ok' : done[j] ? ' seen' : ''}" data-j="${j}" title="${esc(x.title)}">${j + 1}</button>`).join('')}
+        <span class="labpos">Problem ${k + 1} of ${P.length}</span></div>
+      <div class="labgrid">
+        <section class="sheet labcase prob">
+          <div class="labmeta"><span class="badge lv-${d[1]}">${d[0]}</span>${p.pattern ? `<span class="tag practice">${esc(p.pattern)}</span>` : ''}${p.source ? `<span class="src">${esc(p.source)}</span>` : ''}</div>
+          <h2>${fmt(p.title)}</h2>
+          ${(Array.isArray(p.prompt) ? p.prompt : [p.prompt]).map((x) => (/^\s*<(ul|ol|table|div)/.test(x) ? fmt(x) : `<p class="sit">${fmt(x)}</p>`)).join('')}
+          ${(p.examples || []).map((x, j) => `<div class="ex"><div class="eh">Example ${j + 1}</div><div><b>Input:</b> <code>${esc(x.in)}</code></div><div><b>Output:</b> <code>${esc(x.out)}</code></div>${x.why ? `<div class="exw">${fmt(x.why)}</div>` : ''}</div>`).join('')}
+          ${p.constraints ? `<div class="cons"><b>Constraints</b><ul>${p.constraints.map((c) => `<li>${fmt(c)}</li>`).join('')}</ul></div>` : ''}
+          ${p.hints ? `<div class="hints">${p.hints.map((h, j) => (j < open ? `<div class="hint"><b>Hint ${j + 1}</b> ${fmt(h)}</div>` : '')).join('')}
+            ${open < p.hints.length ? `<button class="pbtn sm morehint">💡 Show hint ${open + 1} of ${p.hints.length}</button>` : ''}</div>` : ''}
+        </section>
+        <section class="sheet labans pws">
+          <div class="ptabs"><button class="${pane === 'try' ? 'on' : ''}" data-p="try">✎ Try it${p.test ? ' (JavaScript)' : ''}</button><button class="${pane === 'sol' ? 'on' : ''}" data-p="sol">💡 Solution</button></div>
+          <div class="ppane"></div>
+        </section>
+      </div>
+      <div class="labnav"><button class="pbtn lp"${k === 0 ? ' disabled' : ''}>← Previous</button><button class="pbtn green ln2">${k < P.length - 1 ? 'Next problem →' : L.scenarios ? 'Scenario lab →' : L.quiz ? 'Take the quiz →' : 'Done →'}</button></div>`;
+    const pp = body.querySelector('.ppane');
+    if (pane === 'try') {
+      if (p.test) {
+        const saved = store.get(key, null);
+        pp.innerHTML = `<p class="tiny">Write your solution in JavaScript and press <b>Run tests</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). It runs in your browser, in a sandbox. <code>console.log</code> works. TypeScript and Python versions are in the Solution tab.</p>
+          <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(saved ?? p.test.starter ?? `function ${p.test.fn}() {\n  \n}`)}</textarea>
+          <div class="runbar"><button class="pbtn green run">▶ Run tests</button><button class="pbtn sm reset">Reset</button><span class="runmsg"></span></div>
+          <div class="results"></div>`;
+        const ta = pp.querySelector('.editor'), res = pp.querySelector('.results'), msg = pp.querySelector('.runmsg');
+        ta.addEventListener('input', () => store.set(key, ta.value));
+        ta.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Tab') { ev.preventDefault(); const a = ta.selectionStart, b = ta.selectionEnd; ta.setRangeText('  ', a, b, 'end'); store.set(key, ta.value); }
+          else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); run(); }
+        });
+        pp.querySelector('.reset').onclick = () => { ta.value = p.test.starter ?? ''; store.set(key, ta.value); res.innerHTML = ''; msg.textContent = ''; };
+        const run = async () => {
+          msg.textContent = 'Running…'; res.innerHTML = '';
+          const r = await runTests(ta.value, p.test);
+          if (r.error) { msg.textContent = ''; res.innerHTML = `<div class="verdict x">${esc(r.error)}</div>${logsHtml(r.logs)}`; return; }
+          const pass = r.out.filter((o) => o.ok).length, all = pass === r.out.length;
+          msg.textContent = `${pass} / ${r.out.length} tests passed`;
+          res.innerHTML = `<div class="verdict ${all ? 'ok' : 'x'}">${all ? '✅ All tests pass. Now compare with the solution and its complexity.' : '❌ Some tests fail. Read the failing case, dry-run it by hand, then fix.'}</div>
+            ${r.out.map((o, j) => { const [args, exp] = p.test.cases[j]; return `<div class="tcase ${o.ok ? 'ok' : 'x'}"><b>${o.ok ? '✓' : '✗'} Test ${j + 1}</b> <code>${esc(p.test.fn)}(${esc(showArgs(args))})</code><div>expected <code>${esc(JSON.stringify(exp))}</code>${o.ok ? '' : ` · got <code>${esc(o.err || o.got)}</code>`}</div></div>`; }).join('')}${logsHtml(r.logs)}`;
+          if (all) { mark(k, 'solved'); paintRail(); body.querySelectorAll('.chip')[k].classList.add('ok'); }
+        };
+        pp.querySelector('.run').onclick = run;
+      } else {
+        pp.innerHTML = `<div class="lockmsg"><div class="lk">✎</div><b>Solve it on paper or in your editor first.</b><span>Write the steps in plain words, dry-run Example 1, then open the solution.</span><button class="pbtn green gosol">Show the solution</button></div>`;
+        pp.querySelector('.gosol').onclick = () => { pane = 'sol'; mark(k, 'seen'); draw(); };
+      }
+    } else if (!solOpen) {
+      pp.innerHTML = `<div class="lockmsg"><div class="lk">?</div><b>Try first, then look.</b><span>Struggling for 10–20 minutes is what builds the skill. Use the hints on the left if you are stuck.</span><button class="pbtn green reveal">I've tried — show the solution</button></div>`;
+      pp.querySelector('.reveal').onclick = () => { mark(k, 'seen'); draw(); };
+    } else {
+      pp.innerHTML = `<div class="h">Approach</div>${(Array.isArray(p.approach) ? p.approach : [p.approach]).map((x) => (/^\s*<(ul|ol|table|div)/.test(x) ? fmt(x) : `<p>${fmt(x)}</p>`)).join('')}
+        ${p.dry ? `<div class="h">Dry run</div><div class="tl">${p.dry.map(([c, t]) => `<div class="ev ${c}"><p>${fmt(t)}</p></div>`).join('')}</div>` : ''}
+        <div class="cx">${p.time ? `<span><b>Time</b> ${fmt(p.time)}</span>` : ''}${p.space ? `<span><b>Space</b> ${fmt(p.space)}</span>` : ''}</div>
+        <div class="codep solcode"></div>
+        ${(p.follow || []).map(([q, a]) => `<details class="twist"><summary><b>Follow-up:</b> ${fmt(q)}</summary><p>${fmt(a)}</p></details>`).join('')}`;
+      codeBox(pp.querySelector('.solcode'), p.code);
+    }
+    body.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { k = +b.dataset.j; pane = 'try'; draw(); }));
+    body.querySelectorAll('.ptabs button').forEach((b) => (b.onclick = () => { pane = b.dataset.p; draw(); }));
+    const mh = body.querySelector('.morehint'); if (mh) mh.onclick = () => { hintsOpen[k] = open + 1; draw(); };
+    body.querySelector('.lp').onclick = () => { if (k > 0) { k--; pane = 'try'; draw(); } };
+    body.querySelector('.ln2').onclick = () => { if (k < P.length - 1) { k++; pane = 'try'; draw(); } else location.hash = L.scenarios ? `${L.id}-scenarios` : L.quiz ? `${L.id}-quiz` : ctx.next ? ctx.next.id : ctx.tab.id; };
+    paintRail();
+  }
+  const logsHtml = (logs) => (logs && logs.length ? `<div class="evid"><div class="eh">console.log</div><pre>${esc(logs.join('\n'))}</pre></div>` : '');
+  const onKey = (ev) => {
+    if (ev.target.closest('input,textarea') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === 'ArrowRight' && k < P.length - 1) { k++; pane = 'try'; draw(); }
+    else if (ev.key === 'ArrowLeft' && k > 0) { k--; pane = 'try'; draw(); }
+  };
+  addEventListener('keydown', onKey);
+  draw();
+  return () => removeEventListener('keydown', onKey);
 }
 
 // ---------------------------------------------------------------- scenario lab

@@ -1,8 +1,10 @@
 // Magic Book — a book-style modal that teaches a lesson's theory from zero to advanced.
 // Book data lives in js/books/<lesson-id>.js and is loaded only when the book is opened.
 // Shape: { title, intro, chapters: [{ level: 1|2|3, title, text: [para…], words: [[term, plain meaning]…],
-//          example: 'real-life story', remember: 'one-line takeaway', check: [question, answer] }] }
+//          example: 'real-life story', remember: 'one-line takeaway', check: [question, answer],
+//          code?: code3({ js, ts, py }) — a short snippet with language tabs }] }
 import { esc, fmt as baseFmt } from './text.js';
+import { codeBox } from './codebox.js';
 
 // book text also understands **bold** and *italic*
 const fmt = (s) => baseFmt(String(s ?? '')
@@ -85,8 +87,10 @@ export async function openBook(L) {
       <div class="bk-meta"><span class="bk-lv ${lcls}">${lname}</span><span>Chapter ${i} of ${N}</span></div>
       <h2 class="bk-ch">${esc(c.title)}</h2>
       ${(c.text || []).map((p) => `<p>${fmt(p)}</p>`).join('')}
+      ${c.code ? '<div class="codep bk-code"></div>' : ''}
       ${c.example ? `<section class="bk-box life"><div class="h">🌍 In real life</div><p>${fmt(c.example)}</p></section>` : ''}
       <div class="bk-pno">${i * 2 - 1}</div>`;
+    if (c.code) codeBox(left.querySelector('.bk-code'), c.code);
     right.innerHTML = `
       ${c.words?.length ? `<section class="bk-box words"><div class="h">📝 New words on this page</div><dl>${c.words.map(([t, d]) => `<div><dt>${fmt(t)}</dt><dd>${fmt(d)}</dd></div>`).join('')}</dl></section>` : ''}
       ${c.remember ? `<section class="bk-box remember"><div class="h">🧠 Remember</div><p>${fmt(c.remember)}</p></section>` : ''}

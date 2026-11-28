@@ -12,6 +12,11 @@ import buildDeploy from './lessons/eng/build-deploy.js';
 import csrSsr from './lessons/eng/csr-ssr.js';
 import renderingStrategies from './lessons/eng/rendering-strategies.js';
 import binarySearch from './lessons/dsa/binary-search.js';
+import arrayManipulation from './lessons/dsa/array-manipulation.js';
+import objectManipulation from './lessons/dsa/object-manipulation.js';
+import stringManipulation from './lessons/dsa/string-manipulation.js';
+import booleanManipulation from './lessons/dsa/boolean-manipulation.js';
+import numberManipulation from './lessons/dsa/number-manipulation.js';
 import loadBalancing from './lessons/sd/load-balancing.js';
 import awsRootIam from './lessons/aws/aws-root-iam.js';
 import awsRegions from './lessons/aws/aws-regions.js';
@@ -27,19 +32,22 @@ import s3EventsAutomation from './lessons/aws/s3-events-automation.js';
 import scenEngReact from './scenarios/eng-react.js';
 import scenShipDsaSd from './scenarios/ship-dsa-sd.js';
 import scenAws from './scenarios/aws.js';
+import scenDsaTypes from './scenarios/dsa-types.js';
 import simpleEng from './simple/eng.js';
 import simpleShip from './simple/ship.js';
 import simpleAws from './simple/aws.js';
+import simpleDsaTypes from './simple/dsa-types.js';
 
 // Scenario labs live in their own files; attach them to their lessons.
-const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws };
+const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTypes };
 // "In plain words" + "Real example" per step
-const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws };
+const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes };
 // lessons that have a Magic Book (js/books/<id>.js, loaded only when opened)
-const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing',
+const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation',
   'aws-root-iam', 'aws-regions', 'aws-cli-credentials', 'cdk-bootstrap-deploy', 'iam-policies', 'iam-roles', 's3-basics', 's3-code', 's3-security', 's3-versioning-replication', 's3-events-automation']);
+const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation];
 const AWS_LESSONS = [awsRootIam, awsRegions, awsCliCredentials, cdkBootstrapDeploy, iamPolicies, iamRoles, s3Basics, s3Code, s3Security, s3VersioningReplication, s3EventsAutomation];
-for (const L of [browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...AWS_LESSONS]) {
+for (const L of [browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
   if (SCENARIOS[L.id]) L.scenarios = SCENARIOS[L.id];
   L.book = BOOKS.has(L.id);
   (SIMPLE[L.id] || []).forEach((pair, k) => { if (L.steps[k] && pair) L.steps[k].simple = pair; });
@@ -96,9 +104,17 @@ const RAW = [
   },
   {
     id: 'dsa', title: 'DSA',
-    headline: 'Data structures and algorithms, traced line by line.',
+    headline: 'Data structures and algorithms, traced line by line — in JavaScript, TypeScript and Python.',
     blurb: 'Watch the pointers move while the code runs. Every pattern comes with the <b>invariant</b> that proves it correct, its complexity, and the interview variations.',
     chapters: [
+      { id: 'datatypes', title: 'Data Types & Manipulation', blurb: 'Master each data type completely — create, read, update, delete, copy, transform, search and sort — in JavaScript, TypeScript and Python, with the cost of every operation.', lessons: [
+        arrayManipulation,
+        objectManipulation,
+        stringManipulation,
+        booleanManipulation,
+        numberManipulation,
+        soon('bit-manipulation', 'Bit Manipulation', 'Binary, bitwise operators and the classic bit tricks.'),
+      ] },
       { id: 'foundations', title: 'Foundations & Searching', blurb: 'The building blocks every pattern relies on.', lessons: [
         soon('big-o', 'Big-O without the hand-waving', 'Counting work, amortized cost, and space.'),
         binarySearch,

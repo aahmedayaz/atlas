@@ -70,3 +70,19 @@ export function arr(values, o = {}) {
   }
   return { nodes };
 }
+
+/**
+ * The same idea in JavaScript, TypeScript and Python. The code panel shows one tab per language
+ * and remembers the reader's choice across steps and lessons.
+ * code3({ js, ts, py }, { file: 'arrays', hl: { js: [3], py: [2] }, note })
+ */
+export function code3(src, o = {}) {
+  const base = o.file || 'example';
+  const snake = base.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2').replace(/-/g, '_').toLowerCase();
+  const tabs = [
+    src.js && { label: 'JavaScript', short: 'JS', lang: 'js', file: `${base}.js`, src: src.js, hl: o.hl?.js },
+    src.ts && { label: 'TypeScript', short: 'TS', lang: 'ts', file: `${base}.ts`, src: src.ts, hl: o.hl?.ts },
+    src.py && { label: 'Python', short: 'PY', lang: 'py', file: `${snake}.py`, src: src.py, hl: o.hl?.py },
+  ].filter(Boolean);
+  return { tabs, note: o.note, focus: o.focus };
+}
