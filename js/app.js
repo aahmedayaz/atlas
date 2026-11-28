@@ -38,20 +38,27 @@ app.innerHTML = `
   </header>
   <div class="layout"><aside class="side" id="side"></aside><main class="main" id="main"></main></div>
   <div class="modal" id="search"><div class="sbox"><input placeholder="Search lessons, steps and terms…" aria-label="Search"><div class="sres"></div></div></div>
-  <div class="pop" id="pop"></div>`;
+  <div class="pop" id="pop"></div>
+  <div class="side-scrim"></div>`;
 const side = document.getElementById('side'), main = document.getElementById('main');
 
-document.querySelector('.theme').onclick = () => {
+function toggleTheme() {
   const dark = document.documentElement.dataset.theme !== 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   try { localStorage.setItem('atlas:theme', dark ? 'dark' : 'light'); } catch {}
-};
+}
+document.querySelector('.theme').onclick = toggleTheme;
 // the course menu: a drawer on small screens; on wide screens it can be tucked away to give diagrams more room
 const wideSide = () => matchMedia('(min-width:1101px)').matches;
 const setSideHidden = (on) => { document.body.classList.toggle('side-hidden', on); try { localStorage.setItem('atlas:side', on ? 'hidden' : 'shown'); } catch {} window.dispatchEvent(new Event('resize')); };
 try { if (localStorage.getItem('atlas:side') === 'hidden') document.body.classList.add('side-hidden'); } catch {}
-document.querySelector('.menu-btn').onclick = () => (wideSide() ? setSideHidden(false) : document.body.classList.toggle('side-open'));
-side.addEventListener('click', (ev) => { if (ev.target.closest('.side-hide')) setSideHidden(true); });
+// inside a lesson (focus mode) the course menu is always a drawer, whatever the screen width
+const lessonMode = () => document.body.classList.contains('lesson-mode');
+const openMenu = () => { document.body.classList.add('side-open'); setTimeout(() => (side.querySelector('a.ls.on') || side.querySelector('a,button'))?.focus({ preventScroll: true }), 30); };
+const closeMenu = () => document.body.classList.remove('side-open');
+document.querySelector('.menu-btn').onclick = () => (wideSide() && !lessonMode() ? setSideHidden(false) : document.body.classList.toggle('side-open'));
+side.addEventListener('click', (ev) => { if (ev.target.closest('.side-hide')) (lessonMode() || !wideSide() ? closeMenu() : setSideHidden(true)); });
+document.querySelector('.side-scrim').onclick = closeMenu;
 
 // ---------- sidebar ----------
 let sideTab = null;
@@ -59,7 +66,7 @@ const FOLDER = ['#e3ae3c', '#3fa456', '#7c63d0', '#e8834d', '#2f86ce', '#d9577a'
 function renderSide(tab, activeId) {
   sideTab = tab;
   const all = tab.chapters.flatMap((c) => c.lessons);
-  side.innerHTML = `<div class="course">▤ ${esc(tab.title)} <small>${all.filter(built).length} lessons</small><button class="side-hide" title="Hide the menu (more room for diagrams)" aria-label="Hide the course menu">⇤</button></div>` +
+  side.innerHTML = `<nav class="side-tabs">${TABS.map((t) => `<a href="#${t.id}" class="${t.id === tab.id ? 'on' : ''}">${esc(t.short || t.title)}</a>`).join('')}<a href="#glossary">Glossary</a></nav><div class="course">▤ ${esc(tab.title)} <small>${all.filter(built).length} lessons</small><button class="side-hide" title="Hide the menu (more room for diagrams)" aria-label="Hide the course menu">⇤</button></div>` +
     (tab.chapters.length ? '' : '<div style="padding:8px;color:var(--muted);font-size:12px">Curriculum coming soon.</div>') +
     tab.chapters.map((ch, ci) => {
       // collapsed by default; only the chapter of the lesson you are in opens
@@ -130,7 +137,8 @@ function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch {} 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   cleanup(); cleanup = () => {};
-  document.body.classList.remove('side-open');
+  closeMenu();
+  document.body.classList.remove('lesson-mode');
   const tab = TABS.find((t) => t.id === h);
   if (!h || tab) {
     const t = tab || TABS[0];
@@ -142,6 +150,7 @@ function route() {
     const L = LESSONS[m[1]];
     if (!L || !built(L)) { location.hash = 'eng'; return; }
     const w = where.get(L.id);
+    document.body.classList.add('lesson-mode');
     setTabs(w.tab.id); renderSide(w.tab, L.id);
     const sub = m[2] || '';
     const isStep = /^s\d+$/.test(sub);                 // "s4" is a step; "scenarios" is a view
@@ -149,7 +158,7 @@ function route() {
     const view = sub && !isStep ? sub : 'steps';
     cleanup = renderLesson(main, L, {
       ...w, step, view, next: nextBuilt(L.id), progress: prog(L.id),
-      save: (patch) => saveProg(L.id, patch), setHash,
+      save: (patch) => saveProg(L.id, patch), setHash, openMenu, openSearch, toggleTheme,
     }) || (() => {});
     document.title = `${L.title} · Engineering Atlas`;
     side.querySelector('a.on')?.scrollIntoView({ block: 'nearest' });
@@ -212,5 +221,7 @@ Sin.onkeydown = (ev) => {
 addEventListener('keydown', (ev) => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); openSearch(); }
   else if (ev.key === '/' && !ev.target.closest('input,textarea')) { ev.preventDefault(); openSearch(); }
-  else if (ev.key === 'Escape') closeSearch();
+  else if (ev.key === 'Escape') { if (S.classList.contains('on')) closeSearch(); else closeMenu(); }
 });
+// popovers and search must live inside whatever is full screen, or they are invisible there
+document.addEventListener('fullscreenchange', () => { const host = document.fullscreenElement || document.body; host.append(S, pop); });

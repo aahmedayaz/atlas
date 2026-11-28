@@ -1,6 +1,4 @@
-// Lesson view. Desktop: everything fits the viewport (no page scroll) — panels scroll internally if they must.
-//   centre sheet: title · view tabs · [walkthrough: stats + controls · diagram (+ code) · stepper]
-//   right rail:   step narration · Back/Next   (other views: score / checklist)
+// Lesson view in focus mode: the stage and the code panel own the screen; notes, steps, lesson info and the course menu are drawers.
 import { Scene } from './scene.js';
 import { layout } from './layout.js';
 import { openBook } from './book.js';
@@ -25,41 +23,136 @@ const store = {
   set(k, v) { try { localStorage.setItem('atlas:' + k, JSON.stringify(v)); } catch {} },
 };
 
+// Focus mode: while a lesson is open only two things own the screen, the animated stage and the code panel.
+// Everything else is one click or one key away:
+//   top bar     ☰ course menu (M) · lesson title → Lesson panel (I) · view switcher (V) · Code (C) · Notes (N) · Book (B) · search · theme · full screen (F)
+//   drawer      Notes | Steps | Lesson   (walkthrough)   ·   Progress | Lesson   (practice, scenarios, quiz)   ·   Lesson   (reference views)
+//   bottom bar  step track · Back · play · step title → Steps list (L) · replay / pause / speed · Next
+const HEX = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z" fill="var(--green)"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3"/></svg>';
+const hrefOf = (L, v) => `#${L.id}${v === 'steps' ? '' : '-' + v}`;
+const typing = (ev) => ev.target.closest?.('input,textarea,select,[contenteditable],.split') || ev.metaKey || ev.ctrlKey || ev.altKey || document.body.classList.contains('book-open');
+
 export function renderLesson(root, L, ctx) {
   const views = VIEWS.filter(([, , has]) => has(L));
   const view = views.some(([v]) => v === ctx.view) ? ctx.view : 'steps';
+  const walk = view === 'steps';
+  const cur = views.find(([v]) => v === view);
   const chNum = String(ctx.chapterIndex + 1).padStart(2, '0');
+  const panes = walk ? [['notes', 'Notes'], ['steps', 'Steps'], ['about', 'Lesson']]
+    : ['practice', 'scenarios', 'quiz'].includes(view) ? [['progress', 'Progress'], ['about', 'Lesson']] : [['about', 'Lesson']];
   root.innerHTML = `
-    <div class="lesson">
-      <section class="sheet center">
-        <header class="lhead">
-          <div class="top-row">
-            <div class="crumb"><a href="#${ctx.tab.id}">${chNum}. ${esc(ctx.chapter.title)}</a> / Lesson ${ctx.index + 1} of ${ctx.chapter.lessons.length}</div>
-            <div class="pills">
-              <span class="pill t-time">◷ ${L.minutes} min</span>
-              <span class="pill t-lvl">▮ ${esc(L.level)}</span>
-              <span class="pill t-steps">☰ ${L.steps.length} steps</span>
-              ${L.book ? '<button class="pbtn sm bookbtn" title="Theory from basic to advanced, in plain words (B)">📖 Magic Book</button>' : ''}
-            </div>
-          </div>
-          <h1 title="${esc(L.title)}">${esc(L.title)}</h1>
-          <p class="sum" title="${esc(String(L.summary).replace(/`/g, ''))}">${fmt(L.summary)}</p>
-        </header>
-        <nav class="views">${views.map(([v, label, has]) => `<a href="#${L.id}${v === 'steps' ? '' : '-' + v}" class="${v === view ? 'on' : ''}">${label}${COUNTED.has(v) ? `<span class="n">${has(L)}</span>` : ''}</a>`).join('')}</nav>
+    <div class="lesson ${walk ? 'walk' : 'other'}">
+      <header class="lbar">
+        <button class="ib menu" title="Course menu (M)" aria-label="Open the course menu">☰</button>
+        <a class="ib homeb" href="#${ctx.tab.id}" title="${esc(ctx.tab.title)}: all lessons" aria-label="${esc(ctx.tab.title)} home">${HEX}</a>
+        <button class="ltitle" title="About this lesson (I)"><small>${chNum} · ${esc(ctx.chapter.title)} · ${ctx.index + 1}/${ctx.chapter.lessons.length}</small><b>${esc(L.title)}</b></button>
+        <div class="vmenu">
+          <button class="vbtn" aria-haspopup="true" aria-expanded="false" title="Switch view (V)">${cur[1]}${COUNTED.has(view) ? `<span class="n">${cur[2](L)}</span>` : ''}<span class="car">▾</span></button>
+          <div class="vlist" hidden>${views.map(([v, label, has]) => `<a href="${hrefOf(L, v)}" class="${v === view ? 'on' : ''}">${label}${COUNTED.has(v) ? `<span class="n">${has(L)}</span>` : ''}</a>`).join('')}</div>
+        </div>
+        <span class="sp"></span>
+        ${walk ? '<button class="tg ctog" title="Show or hide the code (C)" aria-pressed="false"><span class="i">&lt;/&gt;</span><span class="w">Code</span></button>' : ''}
+        <button class="tg ntog" title="${walk ? 'Step notes (N)' : 'Lesson panel (N)'}" aria-pressed="false"><span class="i">▤</span><span class="w">${walk ? 'Notes' : 'Panel'}</span></button>
+        ${L.book ? '<button class="ib bookbtn" title="Magic Book: the theory from basic to advanced (B)"><span class="i">📖</span><span class="w">Book</span></button>' : ''}
+        <button class="ib srchb" title="Search (Ctrl K)" aria-label="Search">⌕</button>
+        <button class="ib themeb" title="Light or dark" aria-label="Toggle dark mode">◐</button>
+        ${walk ? '<button class="ib fsbtn" title="Full screen (F)" aria-label="Full screen">⛶</button>' : ''}
+      </header>
+      <div class="lbody">
         <div class="vbody"></div>
-      </section>
-      <aside class="rail"></aside>
+        <div class="scrim"></div>
+        <aside class="drawer" aria-label="Lesson panel">
+          <div class="dtabs" role="tablist">${panes.map(([p, t]) => `<button role="tab" data-p="${p}">${t}</button>`).join('')}<button class="dclose" title="Close (Esc)" aria-label="Close the panel">✕</button></div>
+          ${panes.map(([p]) => `<div class="dpane" data-p="${p}" role="tabpanel"></div>`).join('')}
+        </aside>
+      </div>
     </div>`;
-  const body = root.querySelector('.vbody'), rail = root.querySelector('.rail');
-  const bb = root.querySelector('.bookbtn'); if (bb) bb.onclick = () => openBook(L);
-  if (view === 'steps') return walkthrough(body, rail, L, ctx);
-  body.classList.add('scroll');
-  if (view === 'practice') return practiceLab(body, rail, L, ctx);
-  if (view === 'scenarios') return scenarioLab(body, rail, L, ctx);
-  if (view === 'quiz') return quiz(body, rail, L, ctx);
-  ({ interview, history, cheat })[view](body, L, ctx);
-  rail.innerHTML = learnBox(L, ctx) + practiceBox(L, ctx, views, view);
-  return () => {};
+  const lessonEl = root.querySelector('.lesson'), body = root.querySelector('.vbody'), drawerEl = root.querySelector('.drawer');
+  const pane = (p) => drawerEl.querySelector(`.dpane[data-p="${p}"]`);
+  pane('about').innerHTML = aboutHtml(L, ctx, views, view, chNum, walk);
+
+  // ---- drawer: closed by default, remembered separately for the walkthrough and for the other views
+  const dKey = walk ? 'drawer:walk' : 'drawer:view';
+  let dState = { open: false, pane: panes[0][0], ...store.get(dKey, {}) };
+  if (!panes.some(([p]) => p === dState.pane)) dState.pane = panes[0][0];
+  const mainPane = () => (dState.pane === 'about' ? panes[0][0] : dState.pane);
+  function paintDrawer() {
+    lessonEl.classList.toggle('dopen', dState.open);
+    drawerEl.inert = !dState.open;
+    drawerEl.querySelectorAll('.dtabs [data-p]').forEach((b) => { const on = b.dataset.p === dState.pane; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    drawerEl.querySelectorAll('.dpane').forEach((d) => (d.hidden = d.dataset.p !== dState.pane));
+    const nt = lessonEl.querySelector('.ntog'), on = dState.open && (dState.pane !== 'about' || panes.length === 1);
+    nt.classList.toggle('on', on); nt.setAttribute('aria-pressed', on);
+    lessonEl.querySelector('.ltitle').classList.toggle('on', dState.open && dState.pane === 'about');
+    onPane?.(dState);
+  }
+  let onPane = null;
+  const setDrawer = (open, p = dState.pane) => { dState = { open, pane: p }; store.set(dKey, dState); paintDrawer(); };
+  const toggleDrawer = (p) => setDrawer(!(dState.open && dState.pane === p), p);
+  const toggleMain = () => (dState.open ? setDrawer(false) : setDrawer(true, mainPane()));
+  drawerEl.querySelectorAll('.dtabs [data-p]').forEach((b) => (b.onclick = () => setDrawer(true, b.dataset.p)));
+  drawerEl.querySelector('.dclose').onclick = () => setDrawer(false);
+  lessonEl.querySelector('.scrim').onclick = () => setDrawer(false);
+  lessonEl.querySelector('.ntog').onclick = toggleMain;
+  lessonEl.querySelector('.ltitle').onclick = () => toggleDrawer('about');
+
+  // ---- top bar
+  lessonEl.querySelector('.menu').onclick = () => ctx.openMenu?.();
+  lessonEl.querySelector('.srchb').onclick = () => ctx.openSearch?.();
+  lessonEl.querySelector('.themeb').onclick = () => ctx.toggleTheme?.();
+  lessonEl.querySelectorAll('.bookbtn').forEach((b) => (b.onclick = () => openBook(L)));
+  const vbtn = lessonEl.querySelector('.vbtn'), vlist = lessonEl.querySelector('.vlist');
+  const setMenu = (on) => { vlist.hidden = !on; vbtn.setAttribute('aria-expanded', on); if (on) vlist.querySelector('a.on')?.focus(); };
+  vbtn.onclick = (ev) => { ev.stopPropagation(); setMenu(vlist.hidden); };
+  vlist.addEventListener('keydown', (ev) => {
+    const a = [...vlist.querySelectorAll('a')], k = a.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); a[(k + (ev.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length].focus(); }
+  });
+  const onDoc = (ev) => { if (!ev.target.closest('.vmenu')) setMenu(false); };
+  document.addEventListener('click', onDoc);
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') {
+      if (!vlist.hidden) { setMenu(false); vbtn.focus(); }
+      else if (!lessonEl.classList.contains('fs') && dState.open && !document.body.classList.contains('side-open')) setDrawer(false);
+      return;
+    }
+    if (typing(ev)) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'n') toggleMain();
+    else if (k === 'i') toggleDrawer('about');
+    else if (k === 'm' && !lessonEl.classList.contains('fs')) ctx.openMenu?.();
+    else if (k === 'v') { ev.preventDefault(); setMenu(vlist.hidden); }
+    else if (k === 'b' && L.book) openBook(L);
+  };
+  addEventListener('keydown', onKey);
+
+  let inner = () => {};
+  if (walk) inner = walkthrough(body, lessonEl, pane, L, ctx, { setDrawer, toggleDrawer, state: () => dState, watch: (f) => (onPane = f) });
+  else {
+    body.classList.add('scroll');
+    const rail = pane('progress') || document.createElement('div');
+    if (view === 'practice') inner = practiceLab(body, rail, L, ctx);
+    else if (view === 'scenarios') inner = scenarioLab(body, rail, L, ctx);
+    else if (view === 'quiz') inner = quiz(body, rail, L, ctx);
+    else ({ interview, history, cheat })[view](body, L, ctx);
+  }
+  paintDrawer();
+  return () => { inner?.(); document.removeEventListener('click', onDoc); removeEventListener('keydown', onKey); };
+}
+
+function aboutHtml(L, ctx, views, view, chNum, walk) {
+  const keys = walk
+    ? [['← →', 'previous / next step'], ['space', 'auto-play'], ['C', 'code on / off'], ['N', 'notes'], ['L', 'all steps'], ['I', 'this panel'], ['F', 'full screen'], ['R · P · S', 'replay · pause · speed'], ['M', 'course menu'], ['V', 'switch view'], L.book ? ['B', 'Magic Book'] : null, ['Esc', 'close panel']]
+    : [['← →', 'previous / next item'], ['N', 'this panel'], ['M', 'course menu'], ['V', 'switch view'], L.book ? ['B', 'Magic Book'] : null, ['Esc', 'close panel']];
+  return `<div class="about">
+      <div class="crumb"><a href="#${ctx.tab.id}">${esc(ctx.tab.title)}</a> / ${chNum}. ${esc(ctx.chapter.title)} / Lesson ${ctx.index + 1} of ${ctx.chapter.lessons.length}</div>
+      <h2>${esc(L.title)}</h2>
+      <p class="sum">${fmt(L.summary)}</p>
+      <div class="pills"><span class="pill t-time">◷ ${L.minutes} min</span><span class="pill t-lvl">▮ ${esc(L.level)}</span><span class="pill t-steps">☰ ${L.steps.length} steps</span></div>
+      ${L.book ? '<button class="pbtn bookbtn">📖 Open the Magic Book</button>' : ''}
+    </div>
+    ${learnBox(L, ctx)}${practiceBox(L, ctx, views, view)}
+    <div class="sheet learnbox"><div class="h">Keyboard</div><div class="kgrid">${keys.filter(Boolean).map(([k, t]) => `<span>${k.split(' ').map((x) => (x === '·' || x === '/' ? x : `<kbd>${esc(x)}</kbd>`)).join(' ')}</span><span>${t}</span>`).join('')}</div></div>`;
 }
 
 function learnBox(L, ctx) {
@@ -69,117 +162,131 @@ function learnBox(L, ctx) {
 }
 function practiceBox(L, ctx, views, view) {
   return `<div class="sheet learnbox"><div class="h">Practise this lesson</div>
-    ${views.filter(([v]) => v !== view).map(([v, label]) => `<a href="#${L.id}${v === 'steps' ? '' : '-' + v}">→ ${label}</a>`).join('')}
+    ${views.filter(([v]) => v !== view).map(([v, label]) => `<a href="${hrefOf(L, v)}">→ ${label}</a>`).join('')}
     ${ctx.next ? `<a href="#${ctx.next.id}" style="margin-top:6px;font-weight:700">Next lesson: ${esc(ctx.next.title)} →</a>` : ''}</div>`;
 }
 
 // ---------------------------------------------------------------- walkthrough
-function walkthrough(body, rail, L, ctx) {
+// The stage and the code share the work area. A splitter between them can be dragged (or moved with the arrow keys)
+// and is remembered; double-click resets it. Each lesson puts the code beside or below the diagram, whichever draws it bigger.
+const SPLIT0 = { row: 0.42, col: 0.38 };
+function walkthrough(body, lessonEl, pane, L, ctx, D) {
   const N = L.steps.length;
   let i = Math.min(Math.max(0, ctx.step || 0), N - 1);
   let playing = false, timer = null, prevFacts = {};
-  let showCode = store.get('code', true);
+  let showCode = store.get('code', true), showFacts = store.get('facts', true);
   body.innerHTML = `
-    <div class="stagebar"><div class="facts"></div></div>
     <div class="work">
       <div class="stage" tabindex="-1">
-        <div class="svgwrap"></div><div class="legend"></div>
-        <div class="fs-top"><span class="fs-pos"></span><b class="fs-title"></b><span class="sp"></span>
-          <button class="pbtn fs-notes" title="Notes & code (N)">☰ Notes &amp; code <kbd>N</kbd></button><button class="pbtn fs-exit" title="Exit fullscreen (Esc)">✕ Exit <kbd>Esc</kbd></button></div>
-        <div class="fs-drawer"></div>
-        <div class="fs-bottom">
-          <button class="pbtn fs-prev">← Back</button><button class="pbtn fs-play" title="Auto-play (space)">▶</button><button class="pbtn green fs-next"></button>
-          <span class="fs-gap"></span>
-          <button class="pbtn fs-rp" title="Replay (R)">↻ Replay</button><button class="pbtn fs-pz" title="Pause packets (P)">❚❚ Pause</button><button class="pbtn fs-spd" title="Speed (S)">1×</button>
-          <span class="fs-dots"></span>
-          <span class="fs-keys"><kbd>←</kbd><kbd>→</kbd> step · <kbd>space</kbd> play · <kbd>R</kbd> replay · <kbd>P</kbd> pause · <kbd>S</kbd> speed · <kbd>N</kbd> notes · <kbd>B</kbd> book · <kbd>F</kbd> exit</span>
-        </div>
+        <div class="stagebar"><div class="facts"></div><button class="ffold" title="Hide or show the key facts"></button></div>
+        <div class="svgwrap" title="Double-click for full screen"></div>
+        <div class="legend"></div>
       </div>
+      <div class="split" role="separator" tabindex="0" aria-label="Resize the code panel" title="Drag to resize · double-click to reset"><i></i></div>
       <div class="codep" hidden></div>
     </div>
-    <div class="inlesson"><div class="hd"><span class="hdl">In this lesson</span><span class="ctrl">
-      <button class="pbtn fsbtn" title="Fullscreen (F)" aria-label="Fullscreen">⛶<span>Fullscreen</span></button>
-      <button class="pbtn ctog" title="Show or hide the code panel">&lt;/&gt; Code</button>
-      <button class="pbtn rp" title="Replay the animation">↻ Replay</button><button class="pbtn pz" title="Pause packets">❚❚ Pause</button><button class="pbtn spd" title="Animation speed">1×</button></span><span class="pos"></span></div>
-      <div class="stepper" role="tablist">${L.steps.map((s, k) => `<button data-k="${k}" title="${esc(s.title)}"><span class="n">${k + 1}</span><span class="t">${esc(s.short || s.title)}</span></button>`).join('')}</div>
+    <div class="pbar2">
+      <div class="track" aria-label="Steps">${L.steps.map((s, k) => `<button data-k="${k}" title="${k + 1}. ${esc(s.title)}" aria-label="Step ${k + 1}: ${esc(s.title)}"></button>`).join('')}</div>
+      <div class="prow">
+        <button class="pbtn prev" title="Back (←)" aria-label="Previous step">←</button>
+        <button class="pbtn play" title="Auto-play (space)" aria-label="Auto-play">▶</button>
+        <button class="spos" title="All steps (L)"><span class="sn"></span><span class="stt"></span><span class="car">▴</span></button>
+        <span class="actl"><button class="mini rp" title="Replay the animation (R)" aria-label="Replay">↻</button><button class="mini pz" title="Pause the moving packets (P)" aria-label="Pause">❚❚</button><button class="mini spd" title="Animation speed (S)" aria-label="Animation speed">1×</button></span>
+        <button class="pbtn green next"></button>
+      </div>
     </div>`;
-  rail.innerHTML = `
-    <article class="sheet narr" aria-live="polite"></article>
-    <div class="navwrap">
-      <div class="navbar"><button class="pbtn prev">← Back</button><button class="pbtn play" title="Auto-play (space)">▶</button><button class="pbtn green next"></button></div>
-      <div class="kbdhint"><kbd>←</kbd> <kbd>→</kbd> step · <kbd>space</kbd> auto-play · <kbd>F</kbd> fullscreen${L.book ? ' · <kbd>B</kbd> book' : ''}</div>
-    </div>`;
-  const $ = (s) => body.querySelector(s) || rail.querySelector(s);
+  pane('notes').innerHTML = '<article class="narr" aria-live="polite"></article>';
+  pane('steps').innerHTML = `<ol class="slist">${L.steps.map((s, k) => `<li><button data-k="${k}"><span class="n">${k + 1}</span><span class="t">${esc(s.title)}</span></button></li>`).join('')}</ol>`;
+  const $ = (s) => body.querySelector(s);
   const scene = new Scene($('.svgwrap'));
-  const stepBtns = [...body.querySelectorAll('.stepper button')];
+  const workEl = $('.work'), stageEl = $('.stage'), codeEl = $('.codep'), splitEl = $('.split'), barEl = $('.stagebar');
+  const narrEl = pane('notes').querySelector('.narr'), stepsPane = pane('steps');
+  const ctog = lessonEl.querySelector('.ctog'), fsbtn = lessonEl.querySelector('.fsbtn');
+  const trackBtns = [...body.querySelectorAll('.track button')], listBtns = [...stepsPane.querySelectorAll('button')];
   const seen = new Set(ctx.progress.seen || []);
-  // phones: the narration sits right under the diagram instead of in the rail
-  let fsOn = false;
-  const mq = matchMedia('(max-width: 900px)');
-  const narrEl = rail.querySelector('.narr'), navEl = rail.querySelector('.navwrap'), workEl = body.querySelector('.work'), codeEl = body.querySelector('.codep');
-  // wide centre column: code beside the diagram, unless this lesson's pictures are so wide that stacking shows them bigger
-  const views = L.steps.map((st) => layout(st.scene || {}).view);
+
+  // ---- code beside or below, and the splitter
+  const sceneViews = L.steps.map((st) => layout(st.scene || {}).view);
+  const split = { row: store.get('split:row', SPLIT0.row), col: store.get('split:col', SPLIT0.col) };
+  let mode = 'col', dragging = false;
+  const applySplit = () => workEl.style.setProperty('--cf', split[mode].toFixed(3));
   const arrange = () => {
     const W = workEl.clientWidth, H = workEl.clientHeight;
-    if (!W || !H) return;
-    const med = (f) => { const v = views.map(f).sort((a, b) => a - b); return v[Math.floor(v.length * 0.35)]; };
-    const row = med((v) => Math.min((W * 0.56 - 12) / v.w, (H - 34) / v.h));
-    const col = med((v) => Math.min(W / v.w, (H * 0.66 - 46) / v.h));
-    workEl.classList.toggle('stack', col > row * 1.08);
+    if (!W || !H || dragging) return;
+    const med = (f) => { const v = sceneViews.map(f).sort((a, b) => a - b); return v[Math.floor(v.length * 0.35)]; };
+    const row = med((v) => Math.min((W * (1 - split.row) - 12) / v.w, (H - 40) / v.h));
+    const col = med((v) => Math.min(W / v.w, (H * (1 - split.col) - 52) / v.h));
+    mode = W < 760 || col > row * 1.08 ? 'col' : 'row';
+    workEl.classList.toggle('row', mode === 'row');
+    splitEl.setAttribute('aria-orientation', mode === 'row' ? 'vertical' : 'horizontal');
+    applySplit();
   };
   const ro = new ResizeObserver(arrange); ro.observe(workEl);
-  const placeRail = () => { if (fsOn) return; if (mq.matches) { workEl.insertBefore(narrEl, codeEl); workEl.insertBefore(navEl, codeEl); } else { rail.prepend(navEl); rail.prepend(narrEl); } };
-  mq.addEventListener('change', placeRail); placeRail();
+  const setSplit = (f) => { split[mode] = Math.min(0.78, Math.max(0.14, f)); applySplit(); };
+  const saveSplit = () => store.set('split:' + mode, +split[mode].toFixed(3));
+  splitEl.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault(); dragging = true; splitEl.setPointerCapture(ev.pointerId); workEl.classList.add('dragging');
+  });
+  splitEl.addEventListener('pointermove', (ev) => {
+    if (!dragging) return;
+    const r = workEl.getBoundingClientRect();
+    setSplit(mode === 'row' ? (r.right - ev.clientX - 6) / r.width : (r.bottom - ev.clientY - 6) / r.height);
+  });
+  const endDrag = () => { if (!dragging) return; dragging = false; workEl.classList.remove('dragging'); saveSplit(); };
+  splitEl.addEventListener('pointerup', endDrag); splitEl.addEventListener('pointercancel', endDrag);
+  splitEl.addEventListener('dblclick', () => { setSplit(SPLIT0[mode]); saveSplit(); });
+  splitEl.addEventListener('keydown', (ev) => {
+    const d = { ArrowUp: 0.04, ArrowLeft: 0.04, ArrowDown: -0.04, ArrowRight: -0.04 }[ev.key];
+    if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); setSplit(ev.key === 'Home' ? 0.78 : 0.14); saveSplit(); return; }
+    if (d == null) return;
+    ev.preventDefault(); ev.stopPropagation(); setSplit(split[mode] + d); saveSplit();
+  });
 
-  // controls exist twice (page + fullscreen HUD); keep both in sync
-  const $$ = (sel) => [...body.querySelectorAll(sel), ...rail.querySelectorAll(sel)];
-  const setText = (sel, t) => $$(sel).forEach((b) => (b.textContent = t));
+  function paintCode() {
+    const has = !!L.steps[i].code, on = has && showCode;
+    workEl.classList.toggle('hascode', on);
+    codeEl.hidden = !on; splitEl.hidden = !on;
+    ctog.disabled = !has; ctog.classList.toggle('on', on); ctog.setAttribute('aria-pressed', on);
+    ctog.title = has ? 'Show or hide the code (C)' : 'This step has no code';
+  }
+  const toggleCode = () => { if (!L.steps[i].code) return; showCode = !showCode; store.set('code', showCode); paintCode(); };
+  ctog.onclick = toggleCode;
+  const paintFacts = () => { barEl.classList.toggle('min', !showFacts); barEl.querySelector('.ffold').textContent = showFacts ? '▴' : '▾ facts'; };
+  barEl.querySelector('.ffold').onclick = () => { showFacts = !showFacts; store.set('facts', showFacts); paintFacts(); };
+  paintFacts();
+
+  // ---- playback controls
+  const setText = (sel, t) => body.querySelectorAll(sel).forEach((b) => (b.textContent = t));
   const replay = () => scene.replay();
-  const togglePause = () => { scene.paused = !scene.paused; setText('.pz, .fs-pz', scene.paused ? '▶ Play' : '❚❚ Pause'); };
-  const cycleSpeed = () => { const s2 = { 1: 0.5, 0.5: 2, 2: 1 }[scene.speed]; scene.speed = s2; setText('.spd, .fs-spd', s2 + '×'); };
-  $$('.rp, .fs-rp').forEach((b) => (b.onclick = replay));
-  $$('.pz, .fs-pz').forEach((b) => (b.onclick = togglePause));
-  $$('.spd, .fs-spd').forEach((b) => (b.onclick = cycleSpeed));
+  const togglePause = () => { scene.paused = !scene.paused; setText('.pz', scene.paused ? '▶' : '❚❚'); $('.pz').title = scene.paused ? 'Resume the moving packets (P)' : 'Pause the moving packets (P)'; };
+  const cycleSpeed = () => { const s2 = { 1: 0.5, 0.5: 2, 2: 1 }[scene.speed]; scene.speed = s2; setText('.spd', s2 + '×'); };
+  $('.rp').onclick = replay; $('.pz').onclick = togglePause; $('.spd').onclick = cycleSpeed;
 
-  // ---- fullscreen stage: real fullscreen when the browser allows it, otherwise a fixed overlay
-  const stageEl = body.querySelector('.stage'), drawer = stageEl.querySelector('.fs-drawer');
-  const factsEl = body.querySelector('.stagebar');
-  let realFs = false, notesOn = store.get('fsNotes', true);
-  const paintNotes = () => { stageEl.classList.toggle('notes', notesOn); stageEl.querySelector('.fs-notes').classList.toggle('green', notesOn); };
+  // ---- full screen: the whole focus view (bar, stage, code, drawer) goes full screen; a fixed overlay where the browser says no
+  let fsOn = false, realFs = false;
+  const paintFs = () => { fsbtn.textContent = fsOn ? '✕' : '⛶'; fsbtn.title = fsOn ? 'Exit full screen (F or Esc)' : 'Full screen (F)'; fsbtn.classList.toggle('on', fsOn); };
   async function enterFs() {
     if (fsOn) return;
-    fsOn = true;
-    stageEl.classList.add('fs'); document.body.classList.add('fs-open');
-    drawer.append(narrEl, codeEl); stageEl.append(factsEl);
-    paintNotes(); paintCode();
-    try { if (stageEl.requestFullscreen) { await stageEl.requestFullscreen({ navigationUI: 'hide' }); realFs = true; } } catch { realFs = false; }
+    fsOn = true; lessonEl.classList.add('fs'); document.body.classList.add('fs-open'); paintFs();
+    try { if (lessonEl.requestFullscreen) { await lessonEl.requestFullscreen({ navigationUI: 'hide' }); realFs = true; } } catch { realFs = false; }
     stageEl.focus({ preventScroll: true });
   }
   function exitFs() {
     if (!fsOn) return;
-    fsOn = false;
-    stageEl.classList.remove('fs', 'notes'); document.body.classList.remove('fs-open');
-    workEl.append(codeEl); body.insertBefore(factsEl, workEl);
-    placeRail(); paintCode();
+    fsOn = false; lessonEl.classList.remove('fs'); document.body.classList.remove('fs-open'); paintFs();
     if (realFs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     realFs = false;
   }
   const toggleFs = () => (fsOn ? exitFs() : enterFs());
+  fsbtn.onclick = toggleFs;
   $('.svgwrap').addEventListener('dblclick', (ev) => { ev.preventDefault(); toggleFs(); });
-  $('.svgwrap').title = 'Double-click for full screen';
   const onFsChange = () => { if (fsOn && realFs && !document.fullscreenElement) { realFs = false; exitFs(); } };
   document.addEventListener('fullscreenchange', onFsChange);
-  body.querySelector('.fsbtn').onclick = enterFs;
-  stageEl.querySelector('.fs-exit').onclick = exitFs;
-  stageEl.querySelector('.fs-notes').onclick = () => { notesOn = !notesOn; store.set('fsNotes', notesOn); paintNotes(); };
-  $('.ctog').onclick = () => { showCode = !showCode; store.set('code', showCode); paintCode(); };
-  function paintCode() {
-    const has = !!L.steps[i].code;
-    $('.work').classList.toggle('hascode', has && showCode);
-    $('.codep').hidden = fsOn ? !has : !(has && showCode);
-    $('.ctog').disabled = !has;
-    $('.ctog').classList.toggle('green', has && showCode);
-  }
+
+  // keep the step list scrolled to the current step whenever it is visible
+  const revealStep = () => { if (!stepsPane.hidden && D.state().open) listBtns[i].scrollIntoView({ block: 'nearest' }); };
+  D.watch(revealStep);
 
   function show(k, push = true) {
     i = Math.min(Math.max(0, k), N - 1);
@@ -189,23 +296,16 @@ function walkthrough(body, rail, L, ctx) {
     ctx.progress = { ...ctx.progress, seen: [...seen] };
     scene.set(s.scene || {});
     $('.svgwrap').scrollLeft = 0;
-    stepBtns.forEach((b, k2) => { b.classList.toggle('on', k2 === i); b.classList.toggle('seen', seen.has(k2) && k2 !== i); });
-    const sp = $('.stepper'), btn = stepBtns[i];
-    sp.scrollTo({ left: btn.offsetLeft - sp.clientWidth / 2 + btn.clientWidth / 2, behavior: 'smooth' });
-    $('.pos').textContent = `Step ${i + 1} of ${N}`;
-    stageEl.querySelector('.fs-pos').textContent = `${i + 1} / ${N}`;
-    stageEl.querySelector('.fs-title').textContent = s.title;
-    stageEl.querySelector('.fs-dots').innerHTML = L.steps.map((_, k2) => `<i class="${k2 === i ? 'on' : seen.has(k2) ? 'seen' : ''}" data-k="${k2}" title="Step ${k2 + 1}"></i>`).join('');
-    stageEl.querySelectorAll('.fs-dots i').forEach((d) => (d.onclick = () => { stop(); show(+d.dataset.k); }));
+    [trackBtns, listBtns].forEach((bs) => bs.forEach((b, k2) => { b.classList.toggle('on', k2 === i); b.classList.toggle('seen', seen.has(k2) && k2 !== i); b.setAttribute('aria-current', k2 === i ? 'step' : 'false'); }));
+    $('.sn').textContent = `${i + 1} / ${N}`;
+    $('.stt').textContent = s.title;
     $('.legend').innerHTML = (s.legend || []).map((x) => { const [t, c] = String(x).split('|'); return `<span style="--lc:${c || 'var(--muted2)'}">${esc(t)}</span>`; }).join('');
     $('.legend').hidden = !s.legend;
-    stageEl.classList.toggle('hasfacts', !!(s.facts && s.facts.length));
-    stageEl.classList.toggle('haslegend', !!s.legend);
     const facts = s.facts || [];
     $('.facts').innerHTML = facts.map(([k2, v]) => `<div class="${prevFacts[k2] !== undefined && prevFacts[k2] !== v ? 'chg' : ''}"><small>${esc(k2)}</small><b>${esc(v)}</b></div>`).join('');
     prevFacts = Object.fromEntries(facts);
-    $('.stagebar').hidden = !facts.length;
-    $('.narr').innerHTML = `
+    barEl.hidden = !facts.length;
+    narrEl.innerHTML = `
       <div class="st">STEP ${i + 1} / ${N} ${s.tag ? `<span class="tag ${s.tag}">${s.tag}</span>` : ''}</div>
       <h2>${esc(s.title)}</h2>
       ${s.simple ? `<div class="simple"><div><b class="k">In plain words</b>${fmt(s.simple[0])}</div>${s.simple[1] ? `<div><b class="k">Real example</b>${fmt(s.simple[1])}</div>` : ''}</div>` : ''}
@@ -213,9 +313,8 @@ function walkthrough(body, rail, L, ctx) {
       ${s.callout ? `<div class="callout ${s.callout.kind || 'insight'}"><div><b class="k">${esc(s.callout.title || { tip: 'Good to know', warn: 'Watch out', insight: 'Key insight', bad: 'Common mistake' }[s.callout.kind || 'insight'])}</b>${fmt(s.callout.text)}</div></div>` : ''}
       ${s.vars ? `<div class="vars"><div class="h">${esc(s.varsTitle || 'What changed')}</div>${Object.entries(s.vars).map(([k2, v]) => `<div class="li"><span><b>${esc(k2)}:</b> ${fmt(String(v))}</span></div>`).join('')}</div>` : ''}
       ${s.interview ? `<div class="iv"><b class="k">Interview angle</b>${fmt(s.interview)}</div>` : ''}`;
-    $('.narr').scrollTop = 0;
-    const cp = $('.codep');
-    if (s.code) codeBox(cp, s.code);
+    narrEl.parentElement.scrollTop = 0;
+    if (s.code) codeBox(codeEl, s.code);
     paintCode();
     $('.prev').disabled = i === 0;
     let label;
@@ -225,9 +324,9 @@ function walkthrough(body, rail, L, ctx) {
     else if (L.quiz) label = `Quiz: ${L.quiz.length} questions`;
     else if (ctx.next) label = `Next lesson: ${ctx.next.title}`;
     else label = `Back to ${ctx.tab.title}`;
-    $('.next').innerHTML = `<span>${esc(label)}</span><span>→</span>`;
-    stageEl.querySelector('.fs-next').innerHTML = `<span>${esc(i < N - 1 ? label : 'Finish lesson')}</span><span>→</span>`;
-    stageEl.querySelector('.fs-prev').disabled = i === 0;
+    $('.next').innerHTML = `<span class="nl">${esc(label)}</span><span>→</span>`;
+    $('.next').title = `${label} (→)`;
+    revealStep();
     if (push) ctx.setHash(i === 0 ? L.id : `${L.id}-s${i + 1}`);
     if (playing) schedule();
   }
@@ -242,31 +341,33 @@ function walkthrough(body, rail, L, ctx) {
     const words = (Array.isArray(s.body) ? s.body.join(' ') : s.body || '').split(/\s+/).length + (s.callout ? 25 : 0);
     timer = setTimeout(() => (i < N - 1 ? show(i + 1) : stop()), Math.min(16000, 3500 + words * 230));
   }
-  function stop() { playing = false; clearTimeout(timer); setText('.play, .fs-play', '▶'); }
-  const togglePlay = () => { playing = !playing; setText('.play, .fs-play', playing ? '❚❚' : '▶'); playing ? schedule() : stop(); };
-  $$('.play, .fs-play').forEach((b) => (b.onclick = togglePlay));
-  $$('.prev, .fs-prev').forEach((b) => (b.onclick = () => { stop(); show(i - 1); }));
-  $$('.next, .fs-next').forEach((b) => (b.onclick = () => { stop(); next(); }));
-  stepBtns.forEach((b) => (b.onclick = () => { stop(); show(+b.dataset.k); }));
+  function stop() { playing = false; clearTimeout(timer); setText('.play', '▶'); }
+  const togglePlay = () => { playing = !playing; setText('.play', playing ? '❚❚' : '▶'); playing ? schedule() : stop(); };
+  $('.play').onclick = togglePlay;
+  $('.prev').onclick = () => { stop(); show(i - 1); };
+  $('.next').onclick = () => { stop(); next(); };
+  $('.spos').onclick = () => D.toggleDrawer('steps');
+  [...trackBtns, ...listBtns].forEach((b) => (b.onclick = () => { stop(); show(+b.dataset.k); }));
   const onKey = (ev) => {
-    if (ev.target.closest('input,textarea') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.key === 'ArrowRight') { stop(); next(); }
-    else if (ev.key === 'ArrowLeft') { stop(); show(i - 1); }
-    else if (ev.key === ' ' && !ev.target.closest('a')) { ev.preventDefault(); togglePlay(); }
-    else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); toggleFs(); }
-    else if (ev.key === 'Escape' && fsOn) { ev.preventDefault(); exitFs(); }
-    else if (ev.key === 'r' || ev.key === 'R') replay();
-    else if (ev.key === 'p' || ev.key === 'P') togglePause();
-    else if (ev.key === 's' || ev.key === 'S') cycleSpeed();
-    else if ((ev.key === 'n' || ev.key === 'N') && fsOn) stageEl.querySelector('.fs-notes').click();
-    else if ((ev.key === 'b' || ev.key === 'B') && L.book) { stop(); openBook(L); }
+    if (typing(ev)) return;
+    const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+    if (k === 'ArrowRight') { stop(); next(); }
+    else if (k === 'ArrowLeft') { stop(); show(i - 1); }
+    else if (k === ' ' && !ev.target.closest('a,button')) { ev.preventDefault(); togglePlay(); }
+    else if (k === 'f') { ev.preventDefault(); toggleFs(); }
+    else if (k === 'Escape' && fsOn) { ev.preventDefault(); exitFs(); }
+    else if (k === 'c') toggleCode();
+    else if (k === 'l') D.toggleDrawer('steps');
+    else if (k === 'r') replay();
+    else if (k === 'p') togglePause();
+    else if (k === 's') cycleSpeed();
   };
   addEventListener('keydown', onKey);
   let sx = null;
-  $('.stage').addEventListener('touchstart', (ev) => (sx = ev.touches[0].clientX), { passive: true });
-  $('.stage').addEventListener('touchend', (ev) => { if (sx == null) return; const d = ev.changedTouches[0].clientX - sx; if (Math.abs(d) > 60 && $('.svgwrap').scrollWidth <= $('.svgwrap').clientWidth) { stop(); d < 0 ? next() : show(i - 1); } sx = null; });
+  stageEl.addEventListener('touchstart', (ev) => (sx = ev.touches[0].clientX), { passive: true });
+  stageEl.addEventListener('touchend', (ev) => { if (sx == null) return; const d = ev.changedTouches[0].clientX - sx; const w = $('.svgwrap'); if (Math.abs(d) > 60 && w.scrollWidth <= w.clientWidth) { stop(); d < 0 ? next() : show(i - 1); } sx = null; });
   show(i, false);
-  return () => { ro.disconnect(); stop(); exitFs(); scene.destroy(); removeEventListener('keydown', onKey); mq.removeEventListener('change', placeRail); document.removeEventListener('fullscreenchange', onFsChange); };
+  return () => { ro.disconnect(); stop(); exitFs(); scene.destroy(); removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', onFsChange); };
 }
 
 

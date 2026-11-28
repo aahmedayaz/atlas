@@ -118,19 +118,12 @@ a.card:hover{transform:translateY(-2px);border-color:var(--edge)}
 .badge.lv-Advanced{background:var(--orange);border-color:transparent;color:var(--ink)}
 
 /* ================= lesson layout ================= */
-.lesson{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-.center{padding:16px 18px 14px;min-width:0}
 .lhead .top-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .crumb{font-size:12px;color:var(--muted);margin-bottom:2px}
 .crumb a{color:var(--muted);text-decoration:none}.crumb a:hover{color:var(--ink)}
 .lhead h1{font-size:clamp(20px,2.4vw,26px);margin:0}
 .lhead .pills{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;padding-top:14px}
 .lhead .sum{color:var(--muted);margin:6px 0 0;font-size:12.5px;max-width:880px}
-.views{display:flex;gap:4px;margin:14px 0 12px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow-x:auto;width:max-content;max-width:100%}
-.views a{padding:5px 11px;font-weight:600;font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap;border-radius:7px;border:1px solid transparent}
-.views a:hover{color:var(--ink)}
-.views a.on{color:var(--ink);background:var(--sheet);border-color:var(--ink);box-shadow:1px 1.5px 0 var(--ink)}
-.views a .n{font-size:10.5px;margin-left:4px;color:var(--muted)}
 
 /* facts tiles */
 .facts{display:flex;gap:8px;flex-wrap:wrap}
@@ -146,29 +139,12 @@ a.card:hover{transform:translateY(-2px);border-color:var(--edge)}
 .stage svg{display:block;width:100%;min-width:640px;height:auto;aspect-ratio:16/9;max-height:min(62vh,560px);margin:0 auto;user-select:none}
 .stagebar{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap}
 .stagebar .facts{margin:0}
-.stagebar .ctrl{display:flex;gap:6px;margin-left:auto}
-.stagebar .ctrl button{padding:4px 9px;font-size:11.5px}
-.vbody>.narr{margin-top:12px}.vbody>.navwrap{margin-top:10px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 2px 0;font-size:11px;color:var(--muted)}
 .legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--lc,var(--muted2))}
 
 /* in-this-lesson stepper */
-.inlesson{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.inlesson .hd{display:flex;justify-content:space-between;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
-.inlesson .hd span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
-.stepper{display:flex;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
-.stepper button{flex:1 0 74px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0 2px;position:relative;font-size:10.5px;color:var(--muted);line-height:1.25;text-align:center}
-.stepper button:before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:2px;background:var(--line2);z-index:0}
-.stepper button:first-child:before{display:none}
-.stepper button.seen:before,.stepper button.on:before{background:var(--edge)}
-.stepper .n{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--sheet);border:1.5px solid var(--line2);font:700 11px var(--f-mono);color:var(--muted)}
-.stepper button.seen .n{background:var(--green);border-color:var(--edge);color:var(--ink)}
-.stepper button.on .n{background:var(--ink);border-color:var(--ink);color:var(--sheet);box-shadow:0 0 0 4px var(--green)}
-.stepper button.on{color:var(--ink);font-weight:700}
-.stepper .t{max-width:84px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
 /* right rail */
-.rail{display:flex;flex-direction:column;gap:12px;position:sticky;top:66px;max-height:calc(100vh - 78px);overflow:auto;padding:0 3px 6px 0}
 .narr{padding:16px 16px 14px}
 .narr .st{display:flex;align-items:center;gap:8px;font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--ink2);margin-bottom:8px}
 .narr .st .tag{margin-left:auto}
@@ -191,13 +167,6 @@ a.card:hover{transform:translateY(-2px);border-color:var(--edge)}
 .vars .li{display:flex;gap:8px;font-size:12px;padding:2px 0;color:var(--ink2)}
 .vars .li:before{content:"+";flex:none;width:15px;height:15px;border-radius:4px;display:grid;place-items:center;background:var(--green);border:1px solid var(--green2);font-weight:700;font-size:11px;color:var(--acc-ink);margin-top:2px}
 .vars .li b{font-weight:600;color:var(--muted)}
-.navwrap{display:flex;flex-direction:column;gap:8px}
-.navbar{display:flex;gap:8px}
-.navbar .next{flex:1;justify-content:space-between;text-align:left;min-width:0}
-.navbar .next span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.navbar .play{flex:none;width:38px;padding:7px 0}
-.kbdhint{font-size:10.5px;color:var(--muted);text-align:center}
-.kbdhint kbd{font:10px var(--f-mono);border:1px solid var(--line2);border-radius:4px;padding:0 4px;background:var(--panel)}
 .learnbox{padding:12px 14px}
 .learnbox .h{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
 .learnbox .li{display:flex;gap:9px;font-size:12px;color:var(--muted);padding:3px 0;line-height:1.5}
@@ -362,18 +331,11 @@ table.t th{background:var(--panel2);font-weight:700}
 .lhead .pills .pill{font-size:11px;padding:2px 8px}
 .lhead h1{font-size:clamp(18px,1.9vw,24px);margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhead .sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none;margin-top:2px}
-.stagebar[hidden]{display:none}
-.inlesson .hd{align-items:center;gap:10px}
-.inlesson .hd .ctrl{display:flex;gap:6px;margin-left:auto;text-transform:none;letter-spacing:0}
-.inlesson .hd .ctrl .pbtn{padding:3px 8px;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),1px 1.5px 0 var(--ink)}
-.inlesson .hd .pos{min-width:84px;text-align:right}
-.views{margin:10px 0}
 .work{display:flex;flex-direction:column;gap:10px;min-height:0}
 .codep{margin-top:0}
 .stage{display:flex;flex-direction:column}
 .stage .legend{flex:none;padding:5px 12px 7px;border-top:1px dashed var(--line);margin:0}
 .stage .legend[hidden]{display:none}
-.ctrl .pbtn:disabled{opacity:.35}
 /* scenario lab + quiz */
 .lab{display:flex;flex-direction:column;gap:10px}
 .labbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -421,99 +383,14 @@ table.t th{background:var(--panel2);font-weight:700}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .cheatp{columns:2 380px;column-gap:24px}.cheatp h3{break-after:avoid}.cheatp table{break-inside:avoid}
 
-/* ================= fullscreen diagram stage ================= */
-.fsbtn span{margin-left:2px}
-.fs-top,.fs-bottom,.fs-drawer{display:none}
-.stage.fs{position:fixed;inset:0;z-index:100;border:0;border-radius:0;background:var(--panel);display:block}
-.stage.fs:fullscreen{width:100vw;height:100vh}
-.stage.fs .fsbtn{display:none}
-.stage.fs .svgwrap{position:absolute;top:56px;bottom:66px;left:0;right:0;overflow:hidden;transition:right .25s,top .25s}
-.stage.fs.hasfacts .svgwrap{top:122px}
-.stage.fs.haslegend .svgwrap{bottom:96px}
-.stage.fs.notes .svgwrap{right:min(440px,42vw)}
-.stage.fs svg{width:100%;height:100%;min-width:0;max-height:none}
-.stage.fs .legend{position:absolute;bottom:66px;left:0;right:0;border-top:1px dashed var(--line);background:var(--panel);z-index:1}
-.stage.fs.notes .legend{right:min(440px,42vw)}
-.stage.fs .fs-top{display:flex;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;height:56px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
-.fs-top .fs-pos{font-weight:800;font-size:12px;padding:3px 9px;border:1px solid var(--ink);border-radius:7px;background:var(--green);flex:none}
-.fs-top .fs-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fs-top .sp{flex:1}
-.fs-top .pbtn,.fs-bottom .pbtn{padding:5px 10px;font-size:12px;flex:none}
-.stage kbd{font:10px var(--f-mono);border:1px solid var(--line2);border-radius:4px;padding:0 4px;background:var(--panel);color:var(--muted)}
-.stage.fs .fs-bottom{display:flex;align-items:center;gap:8px;position:absolute;left:0;right:0;bottom:0;height:66px;padding:0 14px;background:var(--bg);border-top:1px solid var(--line);z-index:2}
-.fs-bottom .fs-next{min-width:220px;max-width:340px;justify-content:space-between}
-.fs-bottom .fs-next span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fs-bottom .fs-gap{width:10px;flex:none}
-.fs-dots{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;max-width:260px;justify-content:flex-end}
-.fs-dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line2);background:var(--sheet);cursor:pointer}
-.fs-dots i.seen{background:var(--green2);border-color:var(--edge)}
-.fs-dots i.on{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 3px var(--green)}
-.fs-keys{font-size:10.5px;color:var(--muted);white-space:nowrap}
-.fs-keys kbd{margin:0 1px}
-.stage.fs.notes .fs-drawer{display:flex;flex-direction:column;gap:10px;position:absolute;top:56px;bottom:66px;right:0;width:min(440px,42vw);padding:12px;background:var(--bg);border-left:1px solid var(--line);overflow:hidden;z-index:1}
-.fs-drawer .narr{flex:1 1 auto;min-height:0;overflow:auto;box-shadow:none;margin:0}
-.fs-drawer .codep{flex:0 1 auto;max-height:45%;display:flex;flex-direction:column;min-height:0;margin:0}
-.fs-drawer .codep pre{flex:1;min-height:0;max-height:none;font-size:12px}
-.stage.fs>.stagebar{position:absolute;top:56px;left:0;right:0;height:66px;padding:8px 14px;z-index:1;margin:0;border-bottom:1px dashed var(--line);background:var(--panel)}
-.stage.fs.notes>.stagebar{right:min(440px,42vw)}
-.stage.fs>.stagebar .facts div{background:color-mix(in srgb,var(--panel) 90%,transparent)}
-body.fs-open{overflow:hidden}
-.codep[hidden],.stagebar[hidden]{display:none!important}
-.stage.fs:after{display:none}
-@media (max-width:1100px){ .fs-keys{display:none} }
-@media (max-width:700px){
-  .stage.fs.notes .fs-drawer{width:100%;top:auto;height:45%;border-left:0;border-top:1px solid var(--line)}
-  .stage.fs.notes .svgwrap{right:0;bottom:calc(45% + 66px)}
-  .fs-top .fs-title{font-size:13px}
-  .fs-top kbd,.fs-bottom .fs-rp,.fs-bottom .fs-spd,.fs-dots{display:none}
-  .fs-bottom .fs-next{min-width:0;flex:1}
-  .fsbtn span{display:none}
-  .stage.fs>.stagebar{display:none!important}
-}
-
 /* ================= desktop: fit the viewport, no page scroll ================= */
 @media (min-width:901px){
   html,body{height:100%;overflow:hidden}
   .layout{height:calc(100vh - 54px);min-height:0;padding-bottom:12px}
   .side{position:static;height:100%;padding-bottom:0}
   .main{height:100%;overflow:auto;padding-bottom:0}
-  .lesson{height:100%;min-height:540px;grid-template-columns:minmax(0,1fr) 330px;align-items:stretch}
-  .center{display:flex;flex-direction:column;min-height:0;overflow:hidden;container-type:inline-size;padding:14px 16px 10px}
-  .vbody{flex:1;min-height:0;display:flex;flex-direction:column}
-  .vbody.scroll{overflow:auto;padding-right:4px}
-  .vbody.lab{overflow:hidden}
-  .vbody.lab .labgrid{flex:1}
-  .vbody.lab .quizcase{overflow:auto;min-height:0}
-  .work{flex:1}
-  .stage{flex:1;min-height:170px}
-  .stage .svgwrap{position:relative;flex:1;min-height:0;overflow:hidden}
-  .stage svg{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-height:none}
-  .codep{flex:0 1 auto;max-height:36%;display:flex;flex-direction:column;min-height:0}
-  .codep pre{flex:1;min-height:0;max-height:none}
-  .inlesson{margin-top:8px;padding-top:6px}
-  .stepper{padding:8px 2px 0}
-  .rail{position:static;height:100%;max-height:none;overflow:hidden;padding:0}
-  .rail .narr{flex:1;min-height:0;overflow:auto}
-  .rail .learnbox{overflow:auto;flex:0 1 auto;min-height:0}
-  .navwrap{flex:none}
 }
-/* wide centre column: code sits beside the diagram */
-@container (min-width:1020px){
-  .work.hascode{flex-direction:row}
-  .work.hascode .codep{max-height:none;flex:0 0 44%}
-  .work.hascode.stack{flex-direction:column}
-  .work.hascode.stack .codep{flex:0 1 auto;max-height:34%}
-}
-@media (min-width:901px) and (max-height:820px){
-  .views{margin:8px 0}.views a{padding:4px 10px}
-  .stepper .t{display:none}
-  .stepper button{flex-basis:40px}
-  .inlesson{margin-top:6px}
-  .codep{max-height:31%}
-  .codep pre{font-size:12px;line-height:1.55}
-  .home .hero p{display:none}
-}
-@media (min-width:901px) and (max-height:700px){ .lhead .sum{display:none} }
+@media (min-width:901px) and (max-height:820px){ .home .hero p{display:none} }
 /* sidebar becomes a drawer */
 @media (max-width:1100px){
   .layout{grid-template-columns:minmax(0,1fr)}
@@ -522,33 +399,18 @@ body.fs-open{overflow:hidden}
   .menu-btn{display:inline-flex}
   .iconbtn.srch{min-width:0}.iconbtn.srch .lbl{display:none}
 }
-@media (min-width:901px) and (max-width:1100px){ .lesson{grid-template-columns:minmax(0,1fr) 300px} }
-@media (min-width:1101px) and (max-width:1500px){ .layout{grid-template-columns:236px minmax(0,1fr)} .lesson{grid-template-columns:minmax(0,1fr) 310px} }
-/* phones: normal scrolling page */
+@media (min-width:1101px) and (max-width:1500px){ .layout{grid-template-columns:236px minmax(0,1fr)} }
+/* phones: normal scrolling page (home, glossary); lessons stay in focus mode */
 @media (max-width:900px){
   .layout{padding:10px}
-  .lesson{grid-template-columns:minmax(0,1fr)}
-  .rail{position:static;max-height:none;overflow:visible;padding:0}
   .top{gap:8px;padding:8px 10px}
   .tabs{margin-left:0}
   .brand span.name{display:none}
   .tabs a{padding:5px 8px;font-size:11.5px}
   .tabs .full{display:none}.tabs .short{display:inline}
   .iconbtn .lbl,.iconbtn kbd,.gl-link{display:none}
-  .stage .svgwrap{overflow-x:auto;overscroll-behavior-x:contain}
-  .stage svg{min-width:0;width:max(100%,calc(var(--vw,1000) * .76px));aspect-ratio:var(--vw,16)/var(--vh,9);height:auto;max-height:none;margin:0}
-  .stage:after{content:'↔ swipe the diagram sideways · ⛶ for full screen';display:block;text-align:right;font-size:10px;color:var(--muted);padding:2px 10px 4px}
-  .facts div{min-width:0;flex:1 1 40%;padding:3px 9px}.facts b{font-size:13px}
-  .stagebar .ctrl{margin-left:0}
-  .vbody>.narr{margin-top:12px}.vbody>.navwrap{margin-top:10px;position:sticky;bottom:8px;z-index:20;background:var(--bg);padding:6px;border-radius:12px}
-  .center{padding:12px}
-  .lhead .top-row{flex-wrap:wrap}
-  .lhead .pills{flex:1 1 100%;flex-wrap:wrap;margin-left:0}
-  .lhead .sum{white-space:normal}
-  .lhead h1{white-space:normal}
-  .work>.narr{margin-top:0}.work>.navwrap{position:sticky;bottom:8px;z-index:20;background:var(--bg);padding:6px;border-radius:12px}
+  .lhead h1{white-space:normal}.lhead .sum{white-space:normal}
   .labgrid,.hgrid{grid-template-columns:minmax(0,1fr)}
-  .work{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
@@ -693,3 +555,189 @@ body.book-open{overflow:hidden}
 .chip.seen{background:var(--sand);color:var(--ink)}
 .dots5 i.seen{background:var(--sand);border-color:var(--edge)}
 .bk-code{margin:4px 0 14px;font-size:inherit}.bk-code pre{max-height:none;font-size:12px}
+
+/* ================= lesson = focus mode =================
+   Only the stage (top) and the code panel (bottom or beside) own the screen.
+   The global header is replaced by one slim lesson bar; the course menu, notes, step list and lesson info are drawers. */
+body.lesson-mode{height:100vh;height:100dvh;overflow:hidden}
+body.lesson-mode .top{display:none}
+body.lesson-mode .layout{display:block;padding:0;height:100vh;height:100dvh;min-height:0}
+body.lesson-mode .main{height:100%;overflow:hidden;padding:0}
+/* course menu: left drawer at every width while a lesson is open */
+body.lesson-mode .side{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:300px;max-width:86vw;height:auto;z-index:60;transform:translateX(-102%);visibility:hidden;transition:transform .22s,visibility 0s .22s;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 60px -20px rgba(0,0,0,.5);padding:12px}
+body.lesson-mode.side-open .side{transform:none;visibility:visible;transition:transform .22s}
+.side-scrim{display:none}
+body.side-open .side-scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(29,27,24,.3)}
+body.lesson-mode .side-hide{display:inline-block}
+.side-tabs{display:none}
+body.lesson-mode .side-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px;padding:0 0 10px;border-bottom:1px dashed var(--line)}
+.side-tabs a{padding:3px 9px;border-radius:7px;border:1px solid var(--line2);font-size:11.5px;font-weight:600;text-decoration:none;color:var(--ink2);background:var(--sheet)}
+.side-tabs a:hover{border-color:var(--edge);color:var(--ink)}
+.side-tabs a.on{background:var(--green);border-color:var(--ink);color:var(--ink);box-shadow:1px 1.5px 0 var(--ink)}
+
+.lesson{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg)}
+.lbar{flex:none;position:relative;z-index:46;display:flex;align-items:center;gap:6px;height:50px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.lbar .ib,.lbar .tg{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 9px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink2);font:600 12px var(--f-mono);text-decoration:none;flex:none;transition:background .12s,border-color .12s}
+.lbar .ib:hover,.lbar .tg:hover:not(:disabled){border-color:var(--edge);color:var(--ink)}
+.lbar .tg.on,.lbar .ib.on{background:var(--green);border-color:var(--ink);color:var(--ink);box-shadow:1px 1.5px 0 var(--ink)}
+.lbar .tg:disabled{opacity:.4;cursor:default}
+.lbar .tg .i{font-size:12px}
+.lbar .bookbtn{background:var(--sand)}
+.lbar .homeb{padding:0 4px;border-color:transparent;background:none}
+.ltitle{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;flex:0 1 auto;max-width:min(620px,42vw);height:40px;border:1px solid transparent;background:none;border-radius:8px;padding:0 9px;text-align:left;line-height:1.3}
+.ltitle:hover,.ltitle.on{background:var(--sheet);border-color:var(--line2)}
+.ltitle small{font-size:10.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltitle b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.vmenu{position:relative;flex:none;margin-left:4px}
+.vbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--sheet);font:600 12px var(--f-mono);box-shadow:1px 1.5px 0 var(--ink);white-space:nowrap}
+.vbtn .n,.vlist .n{font-size:10.5px;color:var(--muted);font-weight:600}
+.vbtn .car{font-size:9px;color:var(--muted)}
+.vlist{position:absolute;top:calc(100% + 6px);left:0;z-index:70;min-width:240px;padding:5px;background:var(--sheet);border:1px solid var(--ink);border-radius:10px;box-shadow:var(--pop),0 18px 40px -18px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:1px}
+.vlist[hidden]{display:none}
+.vlist a{display:flex;justify-content:space-between;gap:14px;padding:7px 10px;border-radius:7px;text-decoration:none;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.vlist a:hover,.vlist a:focus-visible{background:var(--panel2);outline:none}
+.vlist a.on{background:var(--green);color:var(--ink)}
+.lbar .sp{flex:1;min-width:4px}
+
+.lbody{flex:1;min-height:0;display:flex;position:relative}
+.lbody>.vbody{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:10px 12px 0}
+.lesson.other .vbody{padding:12px 14px 14px}
+.vbody.scroll{overflow:auto}
+.vbody.lab{overflow:hidden}
+.vbody.lab .labgrid{flex:1}
+.vbody.lab .quizcase{overflow:auto;min-height:0}
+.scrim{display:none}
+
+/* drawer: pushes the stage over on wide screens, slides over it on narrower ones, a bottom sheet on phones */
+.drawer{--dw:clamp(330px,27vw,430px);flex:none;width:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid transparent;transition:width .22s ease}
+.lesson.dopen .drawer{width:var(--dw);border-left-color:var(--line)}
+.drawer>*{width:var(--dw)}
+.dtabs{flex:none;display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.dtabs button[data-p]{border:1px solid transparent;background:none;border-radius:7px;padding:4px 11px;font:600 12px var(--f-mono);color:var(--muted)}
+.dtabs button[data-p]:hover{color:var(--ink)}
+.dtabs button.on{background:var(--sheet);border-color:var(--ink);color:var(--ink);box-shadow:1px 1.5px 0 var(--ink)}
+.dclose{margin-left:auto;border:1px solid transparent;background:none;color:var(--muted);font-size:13px;border-radius:7px;width:30px;height:28px}
+.dclose:hover{border-color:var(--line2);color:var(--ink);background:var(--sheet)}
+.dpane{flex:1;min-height:0;overflow:auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.dpane[hidden]{display:none}
+.dpane .narr{padding:2px 4px}
+.dpane .narr h2{font-size:16.5px}
+.dpane .learnbox{flex:none}
+.about{padding:2px 4px 4px}
+.about .crumb{font-size:11px;white-space:normal}
+.about h2{font-size:17px;margin:4px 0 6px}
+.about .sum{color:var(--ink2);font-size:12.5px;margin:0 0 10px;line-height:1.6}
+.about .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.about .pill{font-size:11px;padding:2px 8px}
+.kgrid{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;font-size:11.5px;color:var(--muted);align-items:center}
+.kgrid kbd,.lesson kbd{font:10.5px var(--f-mono);border:1px solid var(--line2);border-radius:4px;padding:0 5px;background:var(--panel);color:var(--ink2)}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.slist button{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:6px 8px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.slist button:hover{background:var(--panel2)}
+.slist .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);font:700 10px var(--f-mono);background:var(--sheet);color:var(--muted)}
+.slist button.seen .n{background:var(--green);border-color:var(--edge);color:var(--ink)}
+.slist button.on{background:var(--sheet);border-color:var(--ink);color:var(--ink);font-weight:700;box-shadow:1px 1.5px 0 var(--ink)}
+.slist button.on .n{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+
+/* work area: stage + splitter + code */
+.work{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:0}
+.work.row{flex-direction:row}
+.stage{flex:1 1 0;min-height:140px;min-width:0;position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.work.row .stage{min-width:280px}
+.stage:focus{outline:none}
+.stage .svgwrap{flex:1;min-height:0;position:relative;overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-height:none;aspect-ratio:auto;margin:0}
+.stagebar{flex:none;display:flex;align-items:flex-start;gap:8px;padding:7px 8px 6px 10px;border-bottom:1px dashed var(--line);margin:0;background:var(--panel)}
+.stagebar[hidden]{display:none}
+.stagebar .facts{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+.stagebar .facts div{padding:2px 9px;min-width:0;border-radius:7px}
+.stagebar .facts small{font-size:9px;letter-spacing:.07em}
+.stagebar .facts b{font-size:12.5px;line-height:1.45}
+.ffold{flex:none;height:22px;border:1px solid var(--line2);background:var(--sheet);border-radius:6px;font:600 10.5px var(--f-mono);color:var(--muted);padding:0 7px}
+.ffold:hover{border-color:var(--edge);color:var(--ink)}
+.stagebar.min{position:absolute;top:8px;right:8px;z-index:2;padding:0;border:0;background:none}
+.stagebar.min .facts{display:none}
+.stage .legend{flex:none;padding:4px 12px 6px;border-top:1px dashed var(--line);margin:0}
+.split{flex:none;position:relative;z-index:1;display:grid;place-items:center;touch-action:none;outline:none}
+.work:not(.row) .split{height:12px;cursor:row-resize}
+.work.row .split{width:12px;cursor:col-resize}
+.split i{display:block;border-radius:3px;background:var(--line2);transition:background .15s,transform .15s}
+.work:not(.row) .split i{width:46px;height:4px}
+.work.row .split i{width:4px;height:46px}
+.split:hover i,.split:focus-visible i,.work.dragging .split i{background:var(--edge);transform:scale(1.15)}
+.split:focus-visible{outline:2px solid var(--green3);outline-offset:-3px;border-radius:6px}
+.split[hidden],.codep[hidden]{display:none!important}
+.work.dragging{user-select:none;cursor:row-resize}.work.row.dragging{cursor:col-resize}
+.work.dragging .stage,.work.dragging .codep{pointer-events:none}
+.work .codep{margin:0;flex:0 0 calc(var(--cf,.38) * 100% - 6px);min-height:0;min-width:0;max-height:none;display:flex;flex-direction:column}
+.work .codep pre{flex:1;min-height:0;max-height:none}
+.codep .ch{flex:none}
+
+/* bottom bar: step track + playback */
+.pbar2{flex:none;padding:6px 0 8px}
+.track{display:flex;gap:3px;height:16px;align-items:center;margin:0 1px 3px}
+.track button{flex:1;min-width:3px;height:5px;padding:0;border:0;border-radius:3px;background:var(--line2);position:relative;transition:height .12s,background .12s}
+.track button:before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-6px;bottom:-6px}
+.track button:hover{height:10px;background:var(--edge)}
+.track button.seen{background:var(--green3)}
+.track button.on{background:var(--ink);height:10px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .prev,.prow .play{flex:none;width:40px;padding:7px 0}
+.spos{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:36px;border:1px solid transparent;background:none;border-radius:8px;padding:0 8px;text-align:left}
+.spos:hover{background:var(--sheet);border-color:var(--line2)}
+.spos .sn{flex:none;font:800 11px var(--f-mono);padding:2px 8px;border:1px solid var(--ink);border-radius:7px;background:var(--green)}
+.spos .stt{min-width:0;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spos .car{flex:none;font-size:9px;color:var(--muted)}
+.actl{display:flex;gap:4px;flex:none}
+.mini{border:1px solid var(--line2);background:var(--sheet);border-radius:7px;font:600 12px var(--f-mono);color:var(--ink2);min-width:34px;height:32px;padding:0 8px}
+.mini:hover{border-color:var(--edge);color:var(--ink)}
+.prow .next{flex:0 1 auto;width:clamp(210px,24vw,330px);min-width:0;justify-content:space-between}
+.prow .next .nl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* full screen: the whole focus view, minus the things that live outside it */
+.lesson.fs{position:fixed;inset:0;z-index:100}
+.lesson:fullscreen{width:100vw;height:100vh}
+.lesson.fs .menu,.lesson.fs .homeb{display:none}
+body.fs-open{overflow:hidden}
+
+@media (max-width:1100px){
+  .drawer{position:absolute;top:0;right:0;bottom:0;z-index:45;box-shadow:-18px 0 40px -24px rgba(0,0,0,.5)}
+  .lesson.dopen .scrim{display:block;position:absolute;inset:0;z-index:44;background:rgba(29,27,24,.22)}
+  .lbar .w{display:none}
+  .ltitle{max-width:34vw}
+}
+@media (max-width:1100px) and (min-width:901px){ .lbar .bookbtn .w{display:inline} }
+@media (max-height:720px) and (min-width:901px){
+  .lbar{height:44px}.ltitle{height:36px}.ltitle small{display:none}
+  .lbody>.vbody{padding-top:8px}
+  .pbar2{padding:4px 0 6px}.track{height:12px;margin-bottom:2px}.spos{height:32px}.prow .prev,.prow .play{padding:5px 0}.mini{height:30px}
+  .stagebar{padding:5px 8px 4px 10px}
+}
+/* phones: still focus mode; the diagram scrolls sideways when it is wider than the screen */
+@media (max-width:900px){
+  .lbar{height:48px;gap:5px;padding:0 6px}
+  .lbar .homeb,.lbar .themeb{display:none}
+  .lbar .sp{display:none}
+  .ltitle{flex:1 1 auto;max-width:none;padding:0 6px}
+  .ltitle small{display:none}.ltitle b{font-size:13px}
+  .vmenu{margin-left:0}
+  .vbtn{padding:0 8px}.vbtn .n{display:none}
+  .lbar .ib,.lbar .tg{padding:0 7px;min-width:30px;height:30px}
+  .lbody>.vbody{padding:8px 8px 0}
+  .lesson.other .vbody{padding:10px;overflow:auto}
+  .vbody.lab{overflow:auto}
+  .stage .svgwrap{overflow:auto;overscroll-behavior-x:contain;display:flex;align-items:center}
+  .stage svg{position:relative;inset:auto;flex:none;width:max(100%,calc(var(--vw,1000) * .76px));height:auto;max-height:100%;aspect-ratio:var(--vw,16)/var(--vh,9);margin:auto 0}
+  .stagebar .facts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .stagebar .facts div{flex:none}
+  .stagebar .facts b{font-size:12px;white-space:nowrap}
+  .split{height:16px!important}
+  .actl .spd,.actl .pz,.spos .car{display:none}
+  .prow{gap:6px}
+  .prow .next{width:auto;flex:none;padding:7px 12px}
+  .prow .next .nl{display:none}
+  .drawer{--dw:100%;left:0;top:auto;width:auto!important;height:0;border-left:0;border-top:1px solid transparent;transition:height .22s ease;border-radius:14px 14px 0 0}
+  .lesson.dopen .drawer{height:74%;border-top-color:var(--line)}
+  .drawer>*{width:auto}
+}
+@media (max-width:420px){ .lbar .bookbtn,.lbar .srchb{display:none} }
