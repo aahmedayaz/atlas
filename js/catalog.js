@@ -11,6 +11,12 @@ import rerenders from './lessons/eng/rerenders.js';
 import buildDeploy from './lessons/eng/build-deploy.js';
 import csrSsr from './lessons/eng/csr-ssr.js';
 import renderingStrategies from './lessons/eng/rendering-strategies.js';
+import jsRuntime from './lessons/eng/js-runtime.js';
+import jsRuntimesCompared from './lessons/eng/js-runtimes-compared.js';
+import nodeProcess from './lessons/eng/node-process.js';
+import callStack from './lessons/eng/call-stack.js';
+import eventLoop from './lessons/eng/event-loop.js';
+import eventLoopMastery from './lessons/eng/event-loop-mastery.js';
 import binarySearch from './lessons/dsa/binary-search.js';
 import arrayManipulation from './lessons/dsa/array-manipulation.js';
 import objectManipulation from './lessons/dsa/object-manipulation.js';
@@ -44,21 +50,24 @@ import scenEngReact from './scenarios/eng-react.js';
 import scenShipDsaSd from './scenarios/ship-dsa-sd.js';
 import scenAws from './scenarios/aws.js';
 import scenDsaTypes from './scenarios/dsa-types.js';
+import scenNode from './scenarios/node.js';
 import simpleEng from './simple/eng.js';
 import simpleShip from './simple/ship.js';
 import simpleAws from './simple/aws.js';
 import simpleDsaTypes from './simple/dsa-types.js';
+import simpleNode from './simple/node.js';
 
 // Scenario labs live in their own files; attach them to their lessons.
-const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTypes };
+const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTypes, ...scenNode };
 // "In plain words" + "Real example" per step
-const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes };
+const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes, ...simpleNode };
 // lessons that have a Magic Book (js/books/<id>.js, loaded only when opened)
-const BOOKS = new Set(['browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns', 'problem-solving', 'hashing', 'two-pointers', 'sliding-window', 'prefix-intervals', 'stack-queue', 'backtracking', 'greedy',
+const BOOKS = new Set(['js-runtime', 'js-runtimes-compared', 'node-process', 'call-stack', 'event-loop', 'event-loop-mastery', 'browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns', 'problem-solving', 'hashing', 'two-pointers', 'sliding-window', 'prefix-intervals', 'stack-queue', 'backtracking', 'greedy',
   'aws-root-iam', 'aws-regions', 'aws-cli-credentials', 'cdk-bootstrap-deploy', 'iam-policies', 'iam-roles', 's3-basics', 's3-code', 's3-security', 's3-versioning-replication', 's3-events-automation']);
+const NODE_LESSONS = [jsRuntime, jsRuntimesCompared, nodeProcess, callStack, eventLoop, eventLoopMastery];
 const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation, loops, loopPatterns, problemSolving, hashing, twoPointers, slidingWindow, prefixIntervals, stackQueue, backtracking, greedy];
 const AWS_LESSONS = [awsRootIam, awsRegions, awsCliCredentials, cdkBootstrapDeploy, iamPolicies, iamRoles, s3Basics, s3Code, s3Security, s3VersioningReplication, s3EventsAutomation];
-for (const L of [browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
+for (const L of [...NODE_LESSONS, browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
   if (SCENARIOS[L.id]) L.scenarios = SCENARIOS[L.id];
   L.book = BOOKS.has(L.id);
   (SIMPLE[L.id] || []).forEach((pair, k) => { if (L.steps[k] && pair) L.steps[k].simple = pair; });
@@ -86,8 +95,11 @@ const RAW = [
       { id: 'ship', title: 'Shipping React: Build, Deploy & Render', blurb: 'From `npm run build` to bytes on a CDN and HTML from a Function.', lessons: [
         buildDeploy, csrSsr, renderingStrategies,
       ] },
+      { id: 'node', title: 'Node.js Runtime', blurb: 'How JavaScript actually runs outside the browser: the runtime and its layers, browser vs Node, the node binary and every thread in the process, the call stack, and the event loop with all of its queues — then puzzles, starvation, blocking and the fixes. Every code output was produced by running it.', lessons: [
+        jsRuntime, jsRuntimesCompared, nodeProcess, callStack, eventLoop, eventLoopMastery,
+      ] },
       { id: 'backend', title: 'Backend & APIs', blurb: 'Planned next.', lessons: [
-        soon('node-runtime', 'Node.js: event loop, streams & workers', 'How one thread serves thousands of connections.'),
+        soon('node-streams', 'Node.js streams & backpressure', 'Readable, Writable, pipeline() and why memory stays flat.'),
         soon('api-styles', 'REST vs GraphQL vs gRPC', 'Shapes of APIs, versioning, pagination, idempotency.'),
         soon('auth', 'Authentication: sessions, JWT, OAuth & passkeys', 'Who you are, how it is proven, and where it is stored.'),
         soon('databases', 'Databases, indexes & ORMs', 'What a query really does, and why indexes matter.'),
