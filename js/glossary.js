@@ -229,4 +229,8 @@ export const GLOSSARY = {
   'os-thread': ['Thread', 'One path of execution inside a process, with its own stack, sharing the process’s memory. The OS scheduler runs threads on CPU cores.'],
   process: ['Process', 'A running program with its own private memory, scheduled by the operating system. It contains one or more threads.'],
   'worker-threads': ['Worker threads', 'node:worker_threads — extra threads in one Node process, each with its own V8 isolate, heap and event loop, for CPU-heavy JavaScript.'],
+
+  // ---- Developer tooling
+  formatter: ['Formatter', 'A tool that rewrites code into one consistent layout (spaces, quotes, line breaks) without changing behaviour: Prettier, Oxfmt, Biome.'],
+  linter: ['Linter', 'A tool that statically analyses code against rules to find likely bugs and bad patterns, auto-fixing some: ESLint, Oxlint, Biome.'],
 };

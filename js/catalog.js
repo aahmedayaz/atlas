@@ -17,6 +17,7 @@ import nodeProcess from './lessons/eng/node-process.js';
 import callStack from './lessons/eng/call-stack.js';
 import eventLoop from './lessons/eng/event-loop.js';
 import eventLoopMastery from './lessons/eng/event-loop-mastery.js';
+import formatLint from './lessons/eng/format-lint.js';
 import binarySearch from './lessons/dsa/binary-search.js';
 import arrayManipulation from './lessons/dsa/array-manipulation.js';
 import objectManipulation from './lessons/dsa/object-manipulation.js';
@@ -51,20 +52,22 @@ import scenShipDsaSd from './scenarios/ship-dsa-sd.js';
 import scenAws from './scenarios/aws.js';
 import scenDsaTypes from './scenarios/dsa-types.js';
 import scenNode from './scenarios/node.js';
+import scenTooling from './scenarios/tooling.js';
 import simpleEng from './simple/eng.js';
 import simpleShip from './simple/ship.js';
 import simpleAws from './simple/aws.js';
 import simpleDsaTypes from './simple/dsa-types.js';
 import simpleNode from './simple/node.js';
+import simpleTooling from './simple/tooling.js';
 
 // Scenario labs live in their own files; attach them to their lessons.
-const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTypes, ...scenNode };
+const SCENARIOS = { ...scenEngReact, ...scenShipDsaSd, ...scenAws, ...scenDsaTypes, ...scenNode, ...scenTooling };
 // "In plain words" + "Real example" per step
-const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes, ...simpleNode };
+const SIMPLE = { ...simpleEng, ...simpleShip, ...simpleAws, ...simpleDsaTypes, ...simpleNode, ...simpleTooling };
 // lessons that have a Magic Book (js/books/<id>.js, loaded only when opened)
-const BOOKS = new Set(['js-runtime', 'js-runtimes-compared', 'node-process', 'call-stack', 'event-loop', 'event-loop-mastery', 'browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns', 'problem-solving', 'hashing', 'two-pointers', 'sliding-window', 'prefix-intervals', 'stack-queue', 'backtracking', 'greedy',
+const BOOKS = new Set(['format-lint', 'js-runtime', 'js-runtimes-compared', 'node-process', 'call-stack', 'event-loop', 'event-loop-mastery', 'browser-pipeline', 'dom-vs-vdom', 'render-commit', 'diffing-keys', 'fiber-lanes', 'effect-timing', 'rerenders', 'build-deploy', 'csr-ssr', 'rendering-strategies', 'binary-search', 'load-balancing', 'array-manipulation', 'object-manipulation', 'string-manipulation', 'boolean-manipulation', 'number-manipulation', 'bit-manipulation', 'loops', 'loop-patterns', 'problem-solving', 'hashing', 'two-pointers', 'sliding-window', 'prefix-intervals', 'stack-queue', 'backtracking', 'greedy',
   'aws-root-iam', 'aws-regions', 'aws-cli-credentials', 'cdk-bootstrap-deploy', 'iam-policies', 'iam-roles', 's3-basics', 's3-code', 's3-security', 's3-versioning-replication', 's3-events-automation']);
-const NODE_LESSONS = [jsRuntime, jsRuntimesCompared, nodeProcess, callStack, eventLoop, eventLoopMastery];
+const NODE_LESSONS = [jsRuntime, jsRuntimesCompared, nodeProcess, callStack, eventLoop, eventLoopMastery, formatLint];
 const DSA_TYPES = [arrayManipulation, objectManipulation, stringManipulation, booleanManipulation, numberManipulation, bitManipulation, loops, loopPatterns, problemSolving, hashing, twoPointers, slidingWindow, prefixIntervals, stackQueue, backtracking, greedy];
 const AWS_LESSONS = [awsRootIam, awsRegions, awsCliCredentials, cdkBootstrapDeploy, iamPolicies, iamRoles, s3Basics, s3Code, s3Security, s3VersioningReplication, s3EventsAutomation];
 for (const L of [...NODE_LESSONS, browserPipeline, domVsVdom, renderCommit, diffingKeys, fiberLanes, effectTiming, rerenders, buildDeploy, csrSsr, renderingStrategies, binarySearch, loadBalancing, ...DSA_TYPES, ...AWS_LESSONS]) {
@@ -97,6 +100,9 @@ const RAW = [
       ] },
       { id: 'node', title: 'Node.js Runtime', blurb: 'How JavaScript actually runs outside the browser: the runtime and its layers, browser vs Node, the node binary and every thread in the process, the call stack, and the event loop with all of its queues — then puzzles, starvation, blocking and the fixes. Every code output was produced by running it.', lessons: [
         jsRuntime, jsRuntimesCompared, nodeProcess, callStack, eventLoop, eventLoopMastery,
+      ] },
+      { id: 'tooling', title: 'Developer Tooling', blurb: 'The tools around your code that keep it consistent and correct: formatters and linters (Prettier, ESLint, Biome, Oxlint, Oxfmt), editor setup, pre-commit hooks and CI checks — with real benchmarks.', lessons: [
+        formatLint,
       ] },
       { id: 'backend', title: 'Backend & APIs', blurb: 'Planned next.', lessons: [
         soon('node-streams', 'Node.js streams & backpressure', 'Readable, Writable, pipeline() and why memory stays flat.'),
